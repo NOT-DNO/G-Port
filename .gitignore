@@ -1,0 +1,8 @@
+# built
+G-Port.exe
+G-Port Setup.exe
+*.pdb
+
+# what G-Port and its tests save
+data/
+report.txt

@@ -1,0 +1,7 @@
+depth.onnx is Depth Anything V2 Small, by the Depth Anything V2 authors, unchanged from the ONNX export (model_fp16.onnx) by onnx-community.
+Licence: Apache License 2.0, https://www.apache.org/licenses/LICENSE-2.0
+Source: https://huggingface.co/onnx-community/depth-anything-v2-small
+Original: https://github.com/DepthAnything/Depth-Anything-V2
+
+
+upscale.onnx is G-Port's own model. It was trained from zero for G-Port, only on pictures drawn by its own training program.

@@ -1,0 +1,8 @@
+* text=auto
+*.onnx binary
+*.m4a binary
+*.wav binary
+*.png binary
+*.jpg binary
+*.ico binary
+*.zip binary

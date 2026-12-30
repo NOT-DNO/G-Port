@@ -387,7 +387,6 @@ namespace GVault
                 Store.SaveLibrary();
                 RefreshAll();
                 int left = bare.Count(Lacks);
-                Audio.Own(Sfx.Done);
                 Toast(left == 0 ? Lang.T("Everything was found.") : Lang.F("Done. Complete now: {0}. Still missing something: {1}. Try Fix this game in the options of a game.", bare.Count - left, left));
             };
             finding.Tick += tick;

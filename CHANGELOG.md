@@ -1,5 +1,10 @@
 # Changes
 
+## 4.1.1
+
+- The theme Shizuka Night is gone. If you used it, G-Port opens with Classic; your games, playtime and settings stay
+- The program is smaller without it
+
 ## 4.1.0
 
 **New**

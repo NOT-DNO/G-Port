@@ -43,8 +43,7 @@ namespace GVault
             Theme1 = Theme.LookOf(s.Settings.Theme);
             Children.Add(sheet);
             if (Power.Light) CacheMode = new BitmapCache(0.7); // see SatinSky
-            if (StudioThemes.Is(Theme1)) sheet.Visibility = Visibility.Collapsed; // its settings are a page of its own
-            else if (Living.Works) sheet.Effect = light = new GroundLight(Theme1.Replace("Still water", "Water"));
+            if (Living.Works) sheet.Effect = light = new GroundLight(Theme1.Replace("Still water", "Water"));
             else if (Theme1 == "Sky") sheet.Visibility = Visibility.Collapsed;
             SizeChanged += delegate { if (light != null) light.SetValue(GroundLight.SizeProperty, new Point(Math.Max(100, ActualWidth), Math.Max(100, ActualHeight))); };
             Loaded += delegate { S.Activated += Back; S.Deactivated += Gone; away = false; Run(); };

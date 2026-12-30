@@ -11,7 +11,7 @@ if (-not (Test-Path $icon)) { & (Join-Path $here 'icon.ps1') -Out $icon } # dele
 
 # The living pictures and the silk of the welcome screen are drawn by small programs for the graphics card. Windows can compile those too.
 Add-Type -Namespace GVaultBuild -Name Shader -MemberDefinition '[System.Runtime.InteropServices.DllImport("d3dcompiler_47.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode, PreserveSig = false)] public static extern void D3DCompileFromFile(string file, System.IntPtr defines, System.IntPtr include, [System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.LPStr)] string entry, [System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.LPStr)] string target, uint flags, uint flags2, out System.IntPtr code, System.IntPtr errors); [System.Runtime.InteropServices.DllImport("d3dcompiler_47.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode, PreserveSig = false)] public static extern void D3DWriteBlobToFile(System.IntPtr blob, string file, bool overwrite);'
-$effects = foreach ($name in 'Living', 'Satin', 'Water', 'Cloth') {
+$effects = foreach ($name in 'Living', 'Satin', 'Water') {
     $code = [IntPtr]::Zero
     $effect = Join-Path $env:TEMP "gvault-$PID-$name.ps"
     [GVaultBuild.Shader]::D3DCompileFromFile((Get-ChildItem "$here\src" -Recurse -Filter "$name.hlsl").FullName, [IntPtr]::Zero, [IntPtr]::Zero, 'main', 'ps_3_0', 32768, 0, [ref]$code, [IntPtr]::Zero)

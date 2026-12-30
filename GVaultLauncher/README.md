@@ -62,7 +62,7 @@ Only the track's address is saved. The sound is kept in a temporary folder while
 
 Covers are shown whole. In the library, the picture of the game you are on is behind the covers, without video or music; videos play on the home row and on a game's own page.
 
-Choose in Settings > Background > Game background. It is for every theme except Shizuka Night, where Shizuka is the background. In Horizon, Sky, Tiles and Still water the 3D picture is a slow zoom:
+Choose in Settings > Background > Game background. In Horizon, Sky, Tiles and Still water the 3D picture is a slow zoom:
 
 **MP4 video** (the default): the picture slowly zooms, then a short part of the game's Steam trailer plays over it, without sound, round and round. Near its end a second player begins it again and fades in over the first, so nobody sees where it ends.
 
@@ -85,17 +85,14 @@ Settings > Background > Theme. Each has its own pages, its own menu song, and se
 | Theme | What it is like | Its song |
 |---|---|---|
 | Classic | A row of covers over the picture of the game | Home Screen |
-| Shizuka Night | Ink at night: Shizuka with her lantern, who moves while you play around. Its own sounds too | Lantern Road |
 | Sky | The light one, with the game's picture between clouds | Above the Clouds |
 | Horizon | Large pictures in the evening; the library stands on the horizon | First Light |
 | Tiles | One board: the game, its numbers and the others beside it | Glass Window |
 | Still water | Covers on a lake that mirrors them | Silver Wave |
 
-The color is in Settings > Look and goes with every theme except Shizuka Night, which has its own. All songs and all sounds were made for G-Port.
+The color is in Settings > Look and goes with every theme. All songs and all sounds were made for G-Port.
 
-The pages, pictures and sounds of Shizuka Night are plain files in `themes\Shizuka Night`. Without that folder the theme is not in the list.
-
-If you had a version before 4 and used Worlds, Orbit, Deck or a theme from the Vault: they are not in this version, and G-Port opens with Classic.
+If you had an older version and used Shizuka Night, Worlds, Orbit, Deck or a theme from the Vault: they are not in this version, and G-Port opens with Classic.
 ## Language
 
 Settings > Look > Language: English or Arabic. It changes right away. Arabic turns the whole interface right to left, and the on-screen keyboard gets Arabic letters (LB / RB or the key at the bottom left switches).
@@ -152,11 +149,11 @@ powershell -ExecutionPolicy Bypass -File Installer\build.ps1
 | `src\Pictures` | Backgrounds, videos, 3D pictures, the picture upscaler |
 | `src\Interface` | Parts every theme uses: colors, bars, lists, menus, keys and controllers |
 | `src\Welcome` | The welcome screen and the first setup |
-| `src\Themes` | One folder for each theme. `Engine` draws the pages of Shizuka Night |
+| `src\Themes` | One folder for each theme. |
 | `tests` | The self-tests |
 | `logos` | Ready-made profile pictures, built into the program |
 | `model` | `depth.onnx` is Depth Anything V2 Small, see `model\NOTICE.txt`. `upscale.onnx` is G-Port's own, trained from zero on pictures our own program drew |
-| `music`, `themes` | The menu songs, and the files of Shizuka Night |
+| `music` | The menu songs |
 
 To correct an Arabic translation, change its line in `src\App\Lang.cs`. The English text is the key; a text without a line shows in English.
 

@@ -163,7 +163,7 @@ namespace GVault
 
         public bool Active { set { active = value; Paint(); } }
 
-        /// <summary>The one under the pointer also grows, and its ring takes the colour of a Studio theme.</summary>
+        /// <summary>The one under the pointer also grows.</summary>
         public bool Lifts
         {
             set
@@ -174,7 +174,6 @@ namespace GVault
                     t.Box.RenderTransformOrigin = new Point(0.5, 0.5);
                     t.Box.RenderTransform = new ScaleTransform(1, 1);
                     t.Ring.StrokeThickness = 5;
-                    if (S.Made != null) t.Ring.Stroke = Ui.RimLight;
                 }
                 Paint();
             }
@@ -224,7 +223,7 @@ namespace GVault
 
         public PickLogo(Shell s) : base(s)
         {
-            Background = s.Made != null || Ui.Airy ? (Brush)Ui.Veil : Ui.Solid(170, 0, 0, 0);
+            Background = Ui.Airy ? (Brush)Ui.Veil : Ui.Solid(170, 0, 0, 0);
             Ui.OnClick(this, () => S.CloseModal(this));
             grid = new LogoGrid(s) { Active = true, Lifts = true };
             StackPanel p = new StackPanel();

@@ -6,7 +6,7 @@
 
 A free, full-screen launcher for Windows. PC games, console games and apps in one library, made for a controller, a keyboard or a mouse.
 
-[Download](../../releases/latest) · [First steps](#first-steps) · [Themes](#six-themes) · [Controls](#controls) · [Full guide](GVaultLauncher/README.md)
+[Download](../../releases/latest) · [First steps](#first-steps) · [Themes](#five-themes) · [Controls](#controls) · [Full guide](GVaultLauncher/README.md)
 
 ![G-Port with the Tiles theme](docs/pictures/tiles.jpg)
 
@@ -20,7 +20,7 @@ A free, full-screen launcher for Windows. PC games, console games and apps in on
 - **Gives every game its music.** Stop on a game and its own song plays.
 - **Moves.** A short video plays behind a game, or its picture turns into a floating 3D scene.
 - **Shows what matters.** Playtime, last played, achievements, news about your games, and offers in the Steam store.
-- **Tells you what is new.** A bell for news and offers, and a sign while Steam is online (in every theme except Shizuka Night).
+- **Tells you what is new.** A bell for news and offers, and a sign while Steam is online.
 - **Speaks English and Arabic**, with the whole screen turned right to left.
 
 No account. No ads. Nothing to buy inside G-Port.
@@ -51,17 +51,15 @@ No account. No ads. Nothing to buy inside G-Port.
 | Change the look | Settings > Background > Theme |
 | Come back from a game | Hold the **guide** button, or press **Ctrl + Alt + Home** |
 
-## Six themes
+## Five themes
 
 Each has its own pages, its own song and its own settings. You can pick a color too, and the change is instant.
 
 | | |
 |---|---|
-| ![Classic](docs/pictures/classic.jpg) **Classic** - covers in a row, everything where you expect it | ![Shizuka Night](docs/pictures/shizuka-night.jpg) **Shizuka Night** - ink, snow and a swinging lantern |
-| ![Sky](docs/pictures/sky.jpg) **Sky** - bright and light, above the clouds | ![Horizon](docs/pictures/horizon.jpg) **Horizon** - an evening with big pictures |
-| ![Tiles](docs/pictures/tiles.jpg) **Tiles** - everything on one tidy board | ![Still water](docs/pictures/still-water.jpg) **Still water** - calm, with reflections on a lake |
-
-Shizuka is a character of our own, drawn for G-Port.
+| ![Classic](docs/pictures/classic.jpg) **Classic** - covers in a row, everything where you expect it | ![Sky](docs/pictures/sky.jpg) **Sky** - bright and light, above the clouds |
+| ![Horizon](docs/pictures/horizon.jpg) **Horizon** - an evening with big pictures | ![Tiles](docs/pictures/tiles.jpg) **Tiles** - everything on one tidy board |
+| ![Still water](docs/pictures/still-water.jpg) **Still water** - calm, with reflections on a lake | |
 
 ## More pages
 

@@ -227,7 +227,14 @@ private:
                 parts.clear();
                 link(startMenu + L"\\G-Port.lnk", dir + L"\\G-Port.exe"); if (wantDesktop) link(desktop + L"\\G-Port.lnk", dir + L"\\G-Port.exe");
                 // Songs that older versions had and this one does not
-                if (update) for (const wchar_t* n : { L"Garage", L"Neon Harbor", L"Power On", L"Save Point", L"The Gate", L"Many Worlds", L"Slow Orbit", L"Memory Card" }) DeleteFileW((dir + L"\\music\\" + n + L".m4a").c_str());
+                if (update) for (const wchar_t* n : { L"Garage", L"Neon Harbor", L"Power On", L"Save Point", L"The Gate", L"Many Worlds", L"Slow Orbit", L"Memory Card", L"Lantern Road" }) DeleteFileW((dir + L"\\music\\" + n + L".m4a").c_str());
+                // Shizuka Night went out in 4.1.1
+                if (update) for (const wchar_t* n : { L"\\themes\\Shizuka Night\\sounds", L"\\themes\\Shizuka Night", L"\\themes" })
+                {
+                    std::wstring d = dir + n; WIN32_FIND_DATAW x; HANDLE f = lstrcmpW(n, L"\\themes") ? FindFirstFileW((d + L"\\*").c_str(), &x) : INVALID_HANDLE_VALUE;
+                    if (f != INVALID_HANDLE_VALUE) { do if (!(x.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)) DeleteFileW((d + L"\\" + x.cFileName).c_str()); while (FindNextFileW(f, &x)); FindClose(f); }
+                    RemoveDirectoryW(d.c_str());
+                }
                 record(); if (!update) saveChoices(dir, colour); // the launcher opens in the language and colour chosen here
                 SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST, nullptr, nullptr);
             }

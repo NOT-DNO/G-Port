@@ -57,13 +57,10 @@ namespace GVault
             // Everything stands at the water and is seen in it once more. See Water and Shore.
             new Theme { Name = "Still water", Top = C("#1B1A18"), Bottom = C("#05070A"), Glow1 = C("#B9945A"), Glow2 = C("#5A7C8C"), Rim1 = C("#FFFFFF"), Rim2 = C("#BAB7B0"), Accent = C("#FFD98A"), Root = 48, Brightness = 0.3f,
                 Chords = new[] { new[] { 0, 7, 12, 16 }, new[] { -3, 7, 12, 16 }, new[] { 5, 12, 16, 19 }, new[] { 0, 7, 14, 16 }, new[] { -5, 7, 11, 14 }, new[] { 5, 9, 16, 19 } } },
-            // Ink at night, with a character of our own who carries a lantern. Its pages, pictures and effects are in the folder "themes": see StudioThemes and LanternFigure.
-            new Theme { Name = "Shizuka Night", Top = C("#1B2532"), Bottom = C("#0A0D13"), Glow1 = C("#5E80A8"), Glow2 = C("#DB3226"), Rim1 = C("#F0F3F7"), Rim2 = C("#8FB0D6"), Accent = C("#DB3226"), Root = 45, Brightness = 0.3f,
-                Chords = new[] { new[] { 0, 7, 12, 15 }, new[] { -4, 8, 12, 15 }, new[] { 3, 10, 15, 19 }, new[] { -2, 5, 10, 14 } } }
         };
 
         /// <summary>What can be chosen. A new user has Classic: see Settings.</summary>
-        public static readonly string[] Looks = new[] { "Classic", StudioThemes.Night, "Still water", "Tiles", "Sky", "Horizon" }.Where(x => !StudioThemes.Is(x) || StudioThemes.There).ToArray();
+        public static readonly string[] Looks = { "Classic", "Still water", "Tiles", "Sky", "Horizon" };
 
         public static readonly Theme[] Colours =
         {
@@ -251,25 +248,6 @@ namespace GVault
             Rim.GradientStops[1].Color = Color.FromRgb(203, 206, 213);
             Edge.Color = t.Sun;
             Ring.Color = t.Colour == "White" ? Colors.White : t.Sun;
-        }
-
-        /// <summary>Menus, questions and messages over a page made with the Studio, in its colours.</summary>
-        public static void Dress(GStudio.Theme t)
-        {
-            Color text = t.Ink("Text"), back = t.Ink("Back"), panel = t.Ink("Panel"), accent = t.Ink("Accent");
-            White.Color = text;
-            Soft.Color = Fade(text, 205);
-            Dim.Color = t.Ink("Quiet");
-            Panel.Color = Fade(text, 26);
-            PanelStrong.Color = Fade(accent, 84);
-            Dark.Color = back;
-            Line.Color = Fade(t.Ink("Line"), 150);
-            Plate.Color = Fade(panel, 252);
-            Veil.Color = Fade(back, 160);
-            Fog.Color = Fade(back, 150);
-            Rim.GradientStops[0].Color = RimLight.Color = accent;
-            Rim.GradientStops[1].Color = t.Ink("Line");
-            Edge.Color = Ring.Color = accent;
         }
 
         static readonly List<Action> dyes = new List<Action>();
@@ -673,11 +651,10 @@ namespace GVault
         public static void Shape(string theme)
         {
             airy = theme == "Sky";
-            bool ink = StudioThemes.Is(theme);
             ResourceDictionary r = Application.Current.Resources;
             r[TagCorner] = new CornerRadius(6);
-            r[Corner] = new CornerRadius(theme == "Tiles" ? 20 : theme == "Still water" ? 12 : ink ? 6 : 34);
-            r[RowCorner] = new CornerRadius(theme == "Tiles" ? 24 : theme == "Still water" ? 12 : ink ? 6 : 18);
+            r[Corner] = new CornerRadius(theme == "Tiles" ? 20 : theme == "Still water" ? 12 : 34);
+            r[RowCorner] = new CornerRadius(theme == "Tiles" ? 24 : theme == "Still water" ? 12 : 18);
         }
         /// <summary>Another theme, another shape: the edge goes with it.</summary>
         protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)

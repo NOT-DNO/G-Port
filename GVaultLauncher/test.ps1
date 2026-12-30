@@ -64,7 +64,7 @@ function Complete-Measure($r, $group, $limit) {
     , $lines
 }
 function Measure-All {
-    $themes = 'Classic', 'Sky', 'Horizon', 'Tiles', 'Still water', 'Shizuka Night' | Where-Object { -not $Only -or $Only -contains $_ }
+    $themes = 'Classic', 'Sky', 'Horizon', 'Tiles', 'Still water' | Where-Object { -not $Only -or $Only -contains $_ }
     $kept = Join-Path (Split-Path -Parent $here) 'Speed history.json'
     $old = @(); if (Test-Path -LiteralPath $kept) { $old = @(Read-Json $kept) }
     $last = @{}; foreach ($run in $old) { foreach ($x in $run.Numbers) { $last[$x.Name] = [double]$x.Value } }
@@ -113,7 +113,7 @@ function Measure-All {
         }
     }
     Write-Host 'At rest...'
-    foreach ($t in 'Classic', 'Shizuka Night') {
+    foreach ($t in 'Classic', 'Tiles') {
         $l = Complete-Measure (Start-Measure "idle-$($t -replace ' ', '_')" $t) "$t, at rest" 120
         foreach ($x in $l) { if ($x -match '^idle  (.+?): (\d+)% of one core') { Add-Number "Processor, $t, $($Matches[1])" $Matches[2] '% of one core' 35 } }
     }
@@ -167,7 +167,7 @@ if (-not $Installed) {
 
     # ---- Tests, four at a time ----
     if (Test-Path "$bin\G-Port.exe") {
-        foreach ($d in 'model', 'music', 'themes') { if (Test-Path "$here\$d") { Copy-Item "$here\$d" "$bin\$d" -Recurse } }
+        foreach ($d in 'model', 'music') { if (Test-Path "$here\$d") { Copy-Item "$here\$d" "$bin\$d" -Recurse } }
         # A made-up library, so that every PC tests the same
         $n = 0
         $games = foreach ($t in 'Paper Lanterns', 'Night Harbour', 'The Long Road of Quiet Rivers and Older Mountains', 'Skate Yard 2', 'Copper Sky', 'Little Comet', 'Winter Station', 'Glass Garden', 'Red Kite', 'Deep Signal', 'Moss', 'Last Ferry') {
@@ -178,10 +178,10 @@ if (-not $Installed) {
         $queue = New-Object Collections.Queue
         $queue.Enqueue(@('safe', 'Recovery, online switch, versions, names', 0, 25))
         $queue.Enqueue(@('social-logic', 'Bell and Steam status', 0, 1))
-        foreach ($t in 'Classic', 'Sky', 'Horizon', 'Tiles', 'Still', 'Shizuka') {
-            $title = switch ($t) { 'Still' { 'Still water' } 'Shizuka' { 'Shizuka Night' } default { $t } }
-            $queue.Enqueue(@("safe-$t", "$title, English", 7, $(if ($t -eq 'Shizuka') { 7 } else { 6 })))
-            $queue.Enqueue(@("safe-$t-Arabic", "$title, Arabic", 7, $(if ($t -eq 'Shizuka') { 8 } else { 7 })))
+        foreach ($t in 'Classic', 'Sky', 'Horizon', 'Tiles', 'Still') {
+            $title = switch ($t) { 'Still' { 'Still water' } default { $t } }
+            $queue.Enqueue(@("safe-$t", "$title, English", 7, 6))
+            $queue.Enqueue(@("safe-$t-Arabic", "$title, Arabic", 7, 7))
         }
         if ($Live) { $queue.Enqueue(@('safe-live', 'GitHub answers', 0, 2)) }
         $all = $queue.Count
@@ -259,7 +259,7 @@ else {
     Test-That $g 'its program is there' $there $exe
     Test-That $g "Windows lists version $version" ($key.DisplayVersion -eq $version) "installed is $($key.DisplayVersion)" 'look'
     if ($there -and (Test-Path "$here\G-Port.exe")) { Test-That $g 'it is the last one built here' ((Get-Print $exe) -eq (Get-Print "$here\G-Port.exe")) 'another build is installed: run the newest setup' 'look' }
-    foreach ($d in 'model', 'music', 'themes') { Test-That $g "its folder $d is there" ([bool](Get-ChildItem (Join-Path $key.InstallLocation $d) -File -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1)) 'empty or missing' }
+    foreach ($d in 'model', 'music') { Test-That $g "its folder $d is there" ([bool](Get-ChildItem (Join-Path $key.InstallLocation $d) -File -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1)) 'empty or missing' }
 
     $now = $null
     foreach ($f in $own) {

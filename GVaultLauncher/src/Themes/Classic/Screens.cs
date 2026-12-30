@@ -529,7 +529,6 @@ namespace GVault
                     int i = Array.IndexOf(Theme.Looks, Theme.LookOf(o.Theme));
                     o.Theme = Theme.Looks[(i + (d == 0 ? 1 : d) + Theme.Looks.Length) % Theme.Looks.Length];
                     S.ApplyTheme();
-                    S.AfterTheme();
                 }).Themes(),
                 Toggle(Lang.T("Moving background"), Lang.T("Everything below, and the moving light. Turn off to save a little power."), () => o.Motion, v => { o.Motion = v; S.ApplyTheme(); ground.Run(); }),
                 Pick(Lang.T("Game background"), Lang.T("MP4 video: a short, silent part of the game's trailer. 3D picture: the game's own picture, moving in depth."), () => o.LivingPictures ? Lang.T("3D picture") : Lang.T("MP4 video"), d => { o.LivingPictures = !o.LivingPictures; S.ApplyPictures(); S.RestartClip(); }).Of(() => new[] { Lang.T("MP4 video"), Lang.T("3D picture") }),
@@ -770,7 +769,6 @@ namespace GVault
             if (sound != null) S.Audio.Play(sound.Value);
             S.Store.SaveSettings();
             ground.Dye();
-            if (S.Made != null) return; // another page has taken its place
             if (airy != S.Airy || dusk != S.Horizon || tiled != S.Tiled || calm != S.Calm) { held = false; Lay(); Open(page); Shown(); S.UpdateHints(); return; }
             Refresh();
             Paint();

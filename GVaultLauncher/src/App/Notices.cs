@@ -41,7 +41,7 @@ namespace GVault
         /// <summary>Looks for something new, in the background. Not during a game, and not for a theme without the bell.</summary>
         public void Ask()
         {
-            if (asking || !Net.Online || S.Sessions.Current != null || S.Made != null) return;
+            if (asking || !Net.Online || S.Sessions.Current != null) return;
             asking = true;
             List<Game> games = S.VisibleGames().ToList();
             int left = 4;

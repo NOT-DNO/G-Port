@@ -77,7 +77,6 @@ public static class GPortPack
 }
 '@
     $files = @(@('G-Port.exe', "$launcher\G-Port.exe"), @('model\depth.onnx', "$launcher\model\depth.onnx"), @('model\upscale.onnx', "$launcher\model\upscale.onnx"), @('model\NOTICE.txt', "$launcher\model\NOTICE.txt"), @('README.md', "$launcher\README.md"), @('Uninstall.exe', "$obj\Uninstall.exe")) + @(Get-ChildItem "$launcher\music\*.m4a" | Sort-Object Name | ForEach-Object { , @("music\$($_.Name)", $_.FullName) }) # the songs of the menu; uninstall.cpp names them too
-    $files += @(Get-ChildItem "$launcher\themes" -Recurse -File | Sort-Object FullName | ForEach-Object { , @($_.FullName.Substring($launcher.Length + 1), $_.FullName) }) # Shizuka Night: its pages, pictures and effects
     $w = New-Object IO.BinaryWriter ([IO.File]::Create("$obj\pack.bin"))
     $w.Write([Text.Encoding]::ASCII.GetBytes('GPK2')); $w.Write([uint32]$files.Count)
     $sha = [Security.Cryptography.SHA256]::Create()

@@ -109,10 +109,8 @@ namespace GVault
             ApplyVolume();
             Home = new HomeScreen(this);
             Push(Home);
-            if (Made != null) Push(NewStudio());
             if (!test && !Settings.SetUp) SetupStep(null, 0);
             if (test || Settings.Intro) Push(new Welcome(this));
-            else if (Settings.SetUp) Loaded += delegate { Ui.After(500, () => Audio.Arrive()); }; // no intro: its sound comes with the first page
 
             SizeChanged += delegate { Rescale(); };
             if (!test) PreviewKeyDown += OnKey;
@@ -135,7 +133,7 @@ namespace GVault
             // Alt + Tab can touch this window only in passing: the music comes back when the user has stayed for a moment.
             stayed.Tick += delegate { stayed.Stop(); if (!behind) Audio.SetQuiet(Sessions.Current != null); };
             Activated += delegate { Audio.Aside = false; stayed.Stop(); stayed.Start(); backdrop.PauseClip(false); if (!backdrop.ClipOn) clipDelay.Start(); };
-            Deactivated += delegate { if (testing) return; stayed.Stop(); Audio.Aside = true; MouseMoved = false; Audio.SetQuiet(true); backdrop.PauseClip(true); behind = true; GStudio.LanternFigure.Wake(false); };
+            Deactivated += delegate { if (testing) return; stayed.Stop(); Audio.Aside = true; MouseMoved = false; Audio.SetQuiet(true); backdrop.PauseClip(true); behind = true; };
             Activated += delegate { behind = false; Behind(sky.Showing == -2); };
             StateChanged += delegate { Behind(sky.Showing == -2); if (WindowState == WindowState.Minimized) { backdrop.StopClip(true); Ui.After(1500, Smaller); } else if (!backdrop.ClipOn) clipDelay.Start(); };
             clipDelay.Tick += delegate { clipDelay.Stop(); ShowClip(); };
@@ -190,7 +188,6 @@ namespace GVault
         {
             if (WindowState != WindowState.Minimized) return;
             Images.Trim(24L * 1024 * 1024);
-            GStudio.Pics.Forget();
             Tidy.Pack();
         }
 
@@ -204,7 +201,7 @@ namespace GVault
             Activate();
             Net.PruneCache();
             ThreadPool.QueueUserWorkItem(delegate { Upscaler.Tidy(); });
-            Ui.After(2500, () => { if (Made != null) World.Fetch(); else if (Airy || Evened) Feeds.Ahead(VisibleGames().ToList(), Evened); });
+            Ui.After(2500, () => { if (Airy || Evened) Feeds.Ahead(VisibleGames().ToList(), Evened); });
             Ui.After(4000, SharpenAll);
             Bell.Start();
             News();
@@ -237,7 +234,6 @@ namespace GVault
             keepMusic = true;
             Push(Home);
             keepMusic = false;
-            if (Made != null) { StudioScreen made = NewStudio(); Push(made); made.OpenSettings("Look", "Language"); return; }
             Push(new SettingsScreen(this, "Look", 0));
         }
 
@@ -266,10 +262,10 @@ namespace GVault
 
         string look;
         /// <summary>These have pages and a background that go with no other theme.</summary>
-        internal static bool Alone(string look) { return look == "Sky" || look == "Horizon" || look == "Tiles" || look == "Still water" || StudioThemes.Is(look); }
+        internal static bool Alone(string look) { return look == "Sky" || look == "Horizon" || look == "Tiles" || look == "Still water"; }
 
         /// <summary>The colours of words and buttons. The starter is the same in every theme.</summary>
-        public void Dress(bool starter) { Ui.Dress(Theme.Get(Settings), Airy && !starter, Horizon && !starter, Tiled && !starter, Calm && !starter); if (!starter && Made != null) Ui.Dress(Made); }
+        public void Dress(bool starter) { Ui.Dress(Theme.Get(Settings), Airy && !starter, Horizon && !starter, Tiled && !starter, Calm && !starter); }
 
         bool behind; // another program is in front
         readonly DispatcherTimer stayed = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(350) };
@@ -277,13 +273,11 @@ namespace GVault
         public void Behind(bool seen)
         {
             if (stack.Count > 0 && stack[stack.Count - 1] is SettingsScreen) seen = false; // they have a background of their own
-            bool own = Airy || Evened || Made != null; // they have a background of their own
+            bool own = Airy || Evened; // they have a background of their own
             backdrop.Visibility = seen && !own ? Visibility.Visible : Visibility.Hidden;
             backdrop.Away(own || WindowState == WindowState.Minimized);
             painting.Rest(!seen || WindowState == WindowState.Minimized);
             evening.Rest(!seen || WindowState == WindowState.Minimized);
-            bool drawn = Made != null && Settings.Motion && seen && !behind && WindowState != WindowState.Minimized;
-            GStudio.LanternFigure.Wake(drawn);
         }
 
         public void ApplyPictures()
@@ -379,7 +373,7 @@ namespace GVault
                 if (top == null || top.Alone || Home == null) evening.Show(null, Tiled ? Vista.Mist : Calm ? Vista.WaterFar : Vista.Games);
                 else if (!top.Paints) evening.Show(g != null ? PictureOf(g) : Home.Instead, Tiled ? Vista.Mist : Calm ? Vista.WaterFar : Vista.Far); // a page that is not one of its own
             }
-            else if (Made == null) backdrop.Show(g);
+            else backdrop.Show(g);
             backdrop.Show(stack.Count > 0 ? stack[stack.Count - 1].Scene : Scene.Streaks);
             bool same = g == focused;
             focused = g;
@@ -432,7 +426,7 @@ namespace GVault
         bool Videos { get { return Settings.Motion && !Settings.LivingPictures; } }
 
         /// <summary>The page has a place for the video. In Sky and Horizon it plays where the game's picture is.</summary>
-        bool Reels { get { return Made != null ? false : Airy ? painting.Reel.Shows : !Evened || evening.Reel.Shows; } }
+        bool Reels { get { return Airy ? painting.Reel.Shows : !Evened || evening.Reel.Shows; } }
 
         bool MayMove(Game g)
         {
@@ -675,7 +669,6 @@ namespace GVault
         {
             View before = stack.Count > 0 ? stack[stack.Count - 1] : null;
             if (before != null) before.Visibility = Visibility.Collapsed;
-            if (Made != null && v != Home && !v.Alone && !(v is StudioScreen)) v.Background = Made.Paint("Back"); // a page of the launcher's own over it
             stack.Add(v);
             screens.Children.Add(v);
             sky.Follow(v);
@@ -712,7 +705,6 @@ namespace GVault
         /// <summary>Goes to one of the places named in the top bar.</summary>
         public void Go(string place)
         {
-            if (Made != null) { Studio().Open(place); return; }
             if (place == "Hub" || place == "Store") Bell.Read(place); // now the player sees them
             switch (place)
             {
@@ -752,7 +744,6 @@ namespace GVault
             ClearStack();
             Home.Visibility = Visibility.Visible;
             sky.Follow(Home);
-            if (Made != null) { Push(NewStudio()); return; }
             Home.Refresh();
             Behind(sky.Showing == -2);
             Home.Shown();
@@ -798,7 +789,6 @@ namespace GVault
 
         public void OpenLibrary(bool search, string first = "")
         {
-            if (Made != null) { StudioScreen s = Studio(); s.Open(search ? "Search" : "Library"); if (first != "") s.OnText(first); return; }
             ClearStack();
             if (Calm) { Push(search ? (View)new WaterSearch(this, first) : new WaterLibrary(this)); return; }
             if (Tiled) { Push(search ? (View)new TileSearch(this, first) : new TileLibrary(this)); return; }
@@ -811,13 +801,13 @@ namespace GVault
 
         public void OpenAchievements(Game g) { Audio.Play(Sfx.Open); Push(new AchievementsScreen(this, g)); }
 
-        public void OpenSettings() { if (Made != null) { Studio().Open("Settings"); return; } Push(new SettingsScreen(this)); }
+        public void OpenSettings() { Push(new SettingsScreen(this)); }
 
         public void Toast(string text)
         {
             TextBlock t = Ui.Text(text, 23, Ui.White, Ui.Normal);
             t.TextWrapping = TextWrapping.Wrap;
-            Border b = new Border { Child = t, MaxWidth = 640, Background = Airy || Evened || Made != null ? Ui.Plate : Ui.Solid(240, 30, 36, 50), CornerRadius = new CornerRadius(18), Padding = new Thickness(28, 16, 28, 20), Margin = new Thickness(0, 0, 0, 12), HorizontalAlignment = HorizontalAlignment.Right, Opacity = 0 };
+            Border b = new Border { Child = t, MaxWidth = 640, Background = Airy || Evened ? Ui.Plate : Ui.Solid(240, 30, 36, 50), CornerRadius = new CornerRadius(18), Padding = new Thickness(28, 16, 28, 20), Margin = new Thickness(0, 0, 0, 12), HorizontalAlignment = HorizontalAlignment.Right, Opacity = 0 };
             toasts.Children.Add(b);
             Ui.To(b, OpacityProperty, 1, 200);
             Ui.After(4200, () => Ui.To(b, OpacityProperty, 0, 350, 0, () => toasts.Children.Remove(b)));
@@ -901,7 +891,6 @@ namespace GVault
             if (modals.Children.Count == 0 && !v.Alone)
             {
                 if (n == Nav.Menu) { MainMenu(); return; }
-                if (v is StudioScreen) { v.OnNav(n); return; } // every other key is the page's own
                 if (n == Nav.Hub) { Audio.Play(Sfx.Open); Go(v is HubScreen || v is SkyHub || v is HorizonHub || v is TileHub || v is WaterHub ? "Games" : "Hub"); return; }
                     if (n == Nav.Search && !(v is LibraryScreen || v is SkySearch || v is HorizonSearch || v is TileSearch || v is WaterSearch)) { Audio.Play(Sfx.Open); Go("Search"); return; }
                 if (n == Nav.Filter && !(v is LibraryScreen || v is SkyLibrary || v is HorizonLibrary || v is TileLibrary || v is WaterLibrary)) { Audio.Play(Sfx.Open); Go("Library"); return; }
@@ -1031,7 +1020,7 @@ namespace GVault
             if (repeat && (int)n > (int)Nav.Right) return true; // holding Enter must not launch twice
             Used(PadKind.Keyboard);
             // Tab must not leave the text box.
-            if (typing && (n == Nav.PrevTab || n == Nav.NextTab) && !(Front is StudioScreen)) return true;
+            if (typing && (n == Nav.PrevTab || n == Nav.NextTab)) return true;
             Send(n);
             return true;
         }
@@ -1066,7 +1055,6 @@ namespace GVault
 
         public void OpenControls()
         {
-            if (Made != null) { Studio().OpenSettings("Controls", null); return; }
             if (Front is SettingsScreen) GoBack();
             Push(new SettingsScreen(this, "Controls"));
         }
@@ -1110,7 +1098,6 @@ namespace GVault
                     Scanning = false;
                     SetStatus(null);
                     RefreshAll();
-                    if (added > 0) Audio.Own(Sfx.Done);
                     if (added > 0) Toast(added == 1 ? Lang.T("1 new item in your library") : Lang.F("{0} new items in your library", added));
                     Art.QueueMissing();
                     Music.QueueMissing();
@@ -1203,7 +1190,7 @@ namespace GVault
         public void ToggleFavorite(Game g)
         {
             g.Favorite = !g.Favorite;
-            if (g.Favorite ? !Audio.Also("Favourite") : !Audio.Own(Sfx.Off)) Audio.Play(Sfx.Select);
+            Audio.Play(Sfx.Select);
             Store.SaveLibrary();
             RefreshAll();
         }
@@ -1212,7 +1199,7 @@ namespace GVault
 
         public void GameMenu(Game g)
         {
-            if (!Audio.Also("Options")) Audio.Play(Sfx.Open);
+            Audio.Play(Sfx.Open);
             List<MenuItemDef> m = new List<MenuItemDef>();
             bool running = IsRunning(g);
             m.Add(new MenuItemDef(Glyph.Play, running ? Lang.T("Resume") : g.IsApp ? Lang.T("Open") : Lang.T("Play"), () => Launch(g)));
@@ -1310,7 +1297,6 @@ namespace GVault
             Store.SaveSettings();
             Store.SaveLibrary();
             Toast(Lang.F("{0} was added to your emulators", g.Title));
-            Audio.Own(Sfx.Done);
             RefreshAll();
             Art.Queue(g);
             return g;
@@ -1416,7 +1402,6 @@ namespace GVault
                 }
                 Store.SaveLibrary();
                 Toast(Lang.F("{0} added", g.Title));
-                Audio.Own(Sfx.Done);
                 RefreshAll();
                 if (IsFront(Home)) Home.Reveal(g);
                 Art.Queue(g);
@@ -1490,7 +1475,7 @@ namespace GVault
                 Upscaler.Rest(true);
                 starting = new Starting(this, g);
                 ShowModal(starting);
-                if (!Airy && !Horizon && Made == null) backdrop.Show(g);
+                if (!Airy && !Horizon) backdrop.Show(g);
             }
             catch (LaunchException e)
             {

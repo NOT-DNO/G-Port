@@ -67,10 +67,10 @@ namespace GVault
                     marks = "";
                     lastMark = 0;
                     w.Restart();
-                    if (Now != null) Now.World.Rows(Now.World.SectionOf("Background"))[0].Change(1); else ((SettingsScreen)shell.Front).Change(1);
+                    ((SettingsScreen)shell.Front).Change(1);
                     if (held.Count < 7) report.AppendLine("mark  " + shell.Settings.Theme + ": " + marks);
                     held.Add(w.Elapsed.TotalMilliseconds);
-                    Check("theme " + shell.Settings.Theme, (shell.Front is SettingsScreen || Now != null && Now.Place == "Settings") && shell.Settings.Theme != was);
+                    Check("theme " + shell.Settings.Theme, shell.Front is SettingsScreen && shell.Settings.Theme != was);
                 }));
             }
             steps.Add(2500);

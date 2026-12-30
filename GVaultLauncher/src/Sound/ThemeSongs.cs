@@ -12,7 +12,7 @@ namespace GVault
         /// <summary>Theme, song, seconds. All are equally loud, -20 LUFS.</summary>
         static readonly string[,] Songs =
         {
-            { "Classic", "Home Screen", "80.0" }, { "Shizuka Night", "Lantern Road", "128.0" },
+            { "Classic", "Home Screen", "80.0" },
             { "Horizon", "First Light", "102.9" }, { "Sky", "Above the Clouds", "90.0" },
             { "Tiles", "Glass Window", "91.4" }, { "Still water", "Silver Wave", "96.0" }
         };

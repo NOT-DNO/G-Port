@@ -46,7 +46,6 @@ namespace GVault
             if (launch != null && launch.StartsWith("parts-")) return RunParts(store, launch);
             if (launch != null && launch.StartsWith("keys-")) return RunKeys(store, launch);
             if (launch != null && launch.StartsWith("shots-")) return RunShots(store, launch);
-            if (launch != null && launch.StartsWith("night")) return RunNight(store, launch);
             if (launch != null && launch.StartsWith("waves-")) return RunWaves(store, launch);
             if (launch != null && launch.StartsWith("social-")) return RunSocial(store, launch);
             if (launch != null && launch.StartsWith("idle-")) return RunIdle(store, launch);

@@ -16,7 +16,7 @@ namespace GVault
         {
             store.Load();
             string[] p = launch.Split('-'); if (p[1] == "Still") p[1] = "Still water"; // a name with a space would be cut
-            bool live = p[1] == "live", logic = p[1] == "logic" || live, bell = p[1] != "Shizuka";
+            bool live = p[1] == "live", logic = p[1] == "logic" || live;
             Settings o = store.Settings;
             o.SetUp = true; o.Theme = logic ? "Tiles" : p[1]; o.Color = "Gold"; o.Language = p.Contains("Arabic") ? "Arabic" : "English"; o.PlayerName = "Player";
             Lang.Use(o.Language);
@@ -24,13 +24,13 @@ namespace GVault
             app.DispatcherUnhandledException += (s, e) => { Check("no UI exception: " + e.Exception, false); e.Handled = true; shell.Close(); };
             shell = new Shell(store, true) { WindowStyle = WindowStyle.None, Width = 1920, Height = 1080, Left = -6000, Top = 0, ShowInTaskbar = false, ShowActivated = false };
             Shell.NotStarted = new List<Game>();
-            shell.Loaded += delegate { shell.Send(Nav.Accept); Ui.After(1500, () => { Check("the theme " + p[1], logic || Theme.LookOf(shell.Settings.Theme) == p[1]); if (live) Asked(); else if (logic) { Decide(); shell.Close(); } else SocialPages(bell); }); };
+            shell.Loaded += delegate { shell.Send(Nav.Accept); Ui.After(1500, () => { Check("the theme " + p[1], logic || Theme.LookOf(shell.Settings.Theme) == p[1]); if (live) Asked(); else if (logic) { Decide(); shell.Close(); } else SocialPages(); }); };
             app.Run(shell);
             if (Lang.Rtl) Check("every text was translated" + string.Concat(Lang.Missing.Select(x => "\n      " + x)), Lang.Missing.Count == 0);
             return Finish();
         }
 
-        static void SocialPages(bool bell)
+        static void SocialPages()
         {
             List<object> steps = new List<object>();
             Action<int, Action> then = (ms, a) => { steps.Add(ms); steps.Add(a); };
@@ -40,8 +40,7 @@ namespace GVault
                 shell.Bell.Shop("specials", new List<StoreItem> { new StoreItem { Id = "1", Name = "Baldur's Gate 3", Price = "$38.99", Discount = 35 } });
                 shell.Bell.Shop("specials", new List<StoreItem> { new StoreItem { Id = "1", Name = "Baldur's Gate 3", Price = "$38.99", Discount = 35 }, new StoreItem { Id = "2", Name = "ELDEN RING", Price = "$38.99", Discount = 35 } });
                 shell.TickFront(); });
-            then(500, () => { Screen("s-2-online"); if (bell) shell.Bell.Open(); });
-            if (bell)
+            then(500, () => { Screen("s-2-online"); shell.Bell.Open(); });
             {
                 then(700, () => { Sheet m = shell.Front as Sheet; Check("the bell opens the messages: " + (m == null ? 0 : m.Items.Count), m != null && m.Items.Count == 3 && m.Items.All(x => x.Value == Lang.T("New"))); Check("and they are read", !shell.Bell.Any); Screen("s-3-messages"); shell.Send(Nav.Accept); });
                 then(1500, () => { Check("a message leads to its page: " + shell.Front.GetType().Name, shell.Front.GetType().Name.EndsWith("Hub") || shell.Front.GetType().Name.EndsWith("Store") || shell.Front.GetType().Name == "StoreScreen"); Screen("s-4-page"); });
@@ -69,6 +68,7 @@ namespace GVault
 
         static void Decide()
         {
+            Check("who had Shizuka Night gets Classic", Theme.LookOf("Shizuka Night") == "Classic" && Theme.Looks.Length == 5);
             // Steam: a program with its name that really runs, one with another name, one that has gone, and the offline mode.
             string exe = Path.Combine(dir, "steam.exe"), folder = Path.Combine(dir, "steam folder");
             File.Copy(Path.Combine(Environment.SystemDirectory, "ping.exe"), exe, true);

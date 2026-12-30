@@ -55,10 +55,10 @@ namespace GVault
             ear.Tick += delegate { double h = a.Heard; if (h < lowest) { lowest = h; lowestAt = whereNow; } };
             List<object> s = new List<object>();
             Action<string, int, Action> go = (name, wait, act) => { s.Add(wait); s.Add((Action)(() => { whereNow = name; act(); })); };
-            Action<string> menu = where => Check(where + ": the menu music, loud" + (Now != null ? " (" + Now.Place + ")" : ""), a.PlayingFile == null && a.Heard > 0.24);
+            Action<string> menu = where => Check(where + ": the menu music, loud", a.PlayingFile == null && a.Heard > 0.24);
             go("settings", 0, () => { ear.Start(); shell.OpenSettings(); });
             go("back from settings", 1500, () => { menu("settings"); shell.Send(Nav.Back); });
-            go("apps", 3500, () => { Check("back: the game's song again" + (Now != null ? " (" + Now.Place + ")" : ""), a.PlayingFile != null && a.PlayingGain > 0.24); shell.Go("Apps"); });
+            go("apps", 3500, () => { Check("back: the game's song again", a.PlayingFile != null && a.PlayingGain > 0.24); shell.Go("Apps"); });
             go("apps, right", 1500, () => { menu("apps"); shell.Send(Nav.Right); });
             go("apps, left", 250, () => shell.Send(Nav.Left));
             go("apps, right again", 250, () => shell.Send(Nav.Right));

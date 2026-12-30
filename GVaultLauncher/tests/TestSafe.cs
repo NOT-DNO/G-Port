@@ -19,7 +19,7 @@ namespace GVault
             string[] p = launch.Split('-');
             if (p.Length == 1) { SafeFiles(); SafeOnline(); SafeVersions(); PlainNames(); return Finish(); }
             if (p[1] == "live") { SafeLive(); return Finish(); }
-            string look = p[1] == "Still" ? "Still water" : p[1] == "Shizuka" ? "Shizuka Night" : p[1];
+            string look = p[1] == "Still" ? "Still water" : p[1];
             store.Load();
             Settings o = store.Settings;
             o.SetUp = true; o.Theme = look; o.Language = p.Contains("Arabic") ? "Arabic" : "English"; o.PlayerName = "Player"; o.ToldVersion = null;
@@ -35,7 +35,7 @@ namespace GVault
             List<object> steps = new List<object>();
             Action<int, Action> then = (ms, a) => { steps.Add(ms); steps.Add(a); };
             then(1500, () => shell.Go("Hub"));
-            then(1800, () => { Screen("1-hub-off"); if (look == "Shizuka Night") Check("the text is beside the picture of her", Within(shell.Studio().note, 340, 1110)); shell.Go("Store"); });
+            then(1800, () => { Screen("1-hub-off"); shell.Go("Store"); });
             then(1800, () => { Screen("2-store-off"); shell.Go("Games"); shell.Art.QueueMissing(); shell.Music.QueueMissing(); });
             then(1500, () => { Check("offline, no website was asked: " + (Net.Asked - before), Net.Asked == before); store.Trouble = Lang.F("{0}: G-Port went back to the copy of {1}.", Lang.T("Your library"), Lang.Date(DateTime.Now)) + "\n" + Lang.F("{0}: no good copy was left, so it starts anew.", Lang.T("Your play history")); shell.TellTrouble(); });
             then(700, () => { Screen("3-damaged"); Check("it is told once", store.Trouble == null && shell.Front is Ask); shell.Send(Nav.Back); });
@@ -44,7 +44,7 @@ namespace GVault
             then(700, () => { Sheet m = shell.Front as Sheet; Screen("5-menu"); Check("it is in the menu", m != null && m.Items.Any(x => x.Value == "4.9.0")); Check("the message is beside the menu", shell.toasts.ActualWidth > 0 && Within(shell.toasts, 0, 1200)); shell.Send(Nav.Back); });
             then(500, () => shell.AskUpdate());
             then(700, () => { Screen("6-ask"); Check("a question", shell.Front is Ask); shell.Send(Nav.Back); });
-            then(500, () => { if (look == "Shizuka Night") shell.Studio().OpenSettings("System", null); else shell.Push(new SettingsScreen(shell, "System", 0)); });
+            then(500, () => { shell.Push(new SettingsScreen(shell, "System", 0)); });
             then(1700, () => { Screen("7-system"); shell.Close(); });
             shell.Loaded += delegate { shell.Send(Nav.Accept); InTurn(0, steps.ToArray()); };
             app.Run(shell);

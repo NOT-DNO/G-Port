@@ -29,12 +29,9 @@ namespace GVault
             Action<int, Action> then = (ms, a) => { steps.Add(ms); steps.Add(a); };
             Action<string, int> page = (part, row) => { while (!(shell.Front is HomeScreen)) shell.GoBack(); shell.Push(new SettingsScreen(shell, part, row)); };
             Func<string, int, Setting> at = (part, row) => ((SettingsScreen)shell.Front).Every.First(p => p.Key == part).Value[row];
-            // What moves behind the page, and where it is in its movement: the light, or Shizuka with her lantern.
-            DependencyProperty lantern = (DependencyProperty)typeof(GStudio.LanternFigure).GetField("Time", BindingFlags.NonPublic | BindingFlags.Static).GetValue(null);
-            Func<bool> night = () => shell.Settings.Theme == StudioThemes.Night;
-            Func<double> time = () => night() ? (double)Everything(shell).OfType<GStudio.LanternFigure>().First().GetValue(lantern) : Everything(shell).OfType<Ground>().First().Time;
-            Func<Setting> moving = () => night() ? new SettingsScreen(shell).Every.First(p => p.Key == "Background").Value[1] : ((SettingsScreen)shell.Front).Every.First(p => p.Key == "Background").Value[1];
-            Action<bool> away = yes => { if (night()) GStudio.LanternFigure.Wake(!yes); else Everything(shell).OfType<Ground>().First().Away(yes); };
+            Func<double> time = () => Everything(shell).OfType<Ground>().First().Time; // the light behind the page
+            Func<Setting> moving = () => ((SettingsScreen)shell.Front).Every.First(p => p.Key == "Background").Value[1];
+            Action<bool> away = yes => Everything(shell).OfType<Ground>().First().Away(yes);
             List<KeyValuePair<string, List<Setting>>> every = new SettingsScreen(shell).Every;
             foreach (string l in Theme.Looks.Where((x, i) => listHalf == 0 || i % 2 == listHalf - 1))
             {
@@ -83,14 +80,14 @@ namespace GVault
                     }
                 // The light behind the page: the same moment, whatever is switched.
                 double before = 0, held = 0;
-                then(100, () => { if (night()) { while (shell.Front is SettingsScreen) shell.GoBack(); shell.Go("Games"); } else page("Background", 1); });
+                then(100, () => { page("Background", 1); });
                 then(900, () =>
                 {
                     Setting m = moving();
                     before = time();
                     m.Change(0);
                     held = time();
-                    Check(look + ": movement off, the same light", !shell.Settings.Motion && before > (night() ? 1 : 40) && Math.Abs(held - before) < 0.2);
+                    Check(look + ": movement off, the same light", !shell.Settings.Motion && before > 40 && Math.Abs(held - before) < 0.2);
                 });
                 then(400, () =>
                 {

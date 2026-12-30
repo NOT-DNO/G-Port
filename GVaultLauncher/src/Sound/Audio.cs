@@ -233,74 +233,14 @@ namespace GVault
         {
             float[] d;
             if (starter && own.TryGetValue(s, out d)) return d;
-            if (!starter && worn != null && worn.TryGetValue(s, out d)) return d;
             return Usual(s);
         }
 
         /// <summary>For tests.</summary>
         internal float[] Effect(Sfx s) { lock (gate) return Of(s); }
 
-        // A theme can have effects of its own. The others stay the usual ones.
-        Dictionary<Sfx, float[]> worn;
-        string wornBy;
-        // And some for moments that are silent otherwise, by name: Welcome, Favourite, Section, Letter.
-        volatile Dictionary<string, float[]> extra;
-
-        void Wear(string look)
-        {
-            look = StudioThemes.Is(look) ? look : null;
-            if (wornBy == look) return;
-            wornBy = look;
-            Dictionary<Sfx, float[]> set = new Dictionary<Sfx, float[]>();
-            Dictionary<string, float[]> more = new Dictionary<string, float[]>();
-            if (look != null)
-                try { foreach (KeyValuePair<string, byte[]> s in StudioThemes.Sounds()) { Sfx known; if (Enum.TryParse(s.Key, out known)) set[known] = Wave(s.Value); else more[s.Key] = Wave(s.Value); } }
-                catch (Exception e) { set.Clear(); more.Clear(); Log.Error("Reading the sounds of " + look, e); }
-            lock (gate) { worn = set.Count == 0 ? null : set; extra = more.Count == 0 ? null : more; }
-        }
-
-        /// <summary>For tests.</summary>
-        internal float[] Extra(string name) { float[] d; return extra != null && extra.TryGetValue(name, out d) ? d : null; }
-
         /// <summary>For tests: this effect is in the air.</summary>
-        internal bool InAir(string name) { Sfx s; lock (gate) { float[] d = Enum.TryParse(name, out s) ? Of(s) : Extra(name); return d != null && voices.Any(v => v.Data == d); } }
-
-        bool PlayExtra(string name)
-        {
-            float[] d = Extra(name);
-            if (d == null) return false;
-            if (effectsVolume > 0 && !aside) lock (gate) Add(d, 0);
-            return true;
-        }
-
-        /// <summary>A sound only some themes have. False: this one has none of this name.</summary>
-        public bool Also(string name) { return !starter && PlayExtra(name); }
-
-        /// <summary>A switch that goes off, and something that is done, have a sound in these themes too.</summary>
-        public bool Own(Sfx s) { if (starter || extra == null) return false; Play(s); return true; }
-
-        /// <summary>G-Port opens. False: the logo has its usual sound.</summary>
-        public bool Arrive() { return PlayExtra("Welcome"); }
-
-        /// <summary>From the welcome screen into the launcher.</summary>
-        public void Enter()
-        {
-            float[] d;
-            if (extra == null || worn == null || !worn.TryGetValue(Sfx.Open, out d)) { Play(Sfx.Open); return; }
-            if (effectsVolume > 0 && !aside) lock (gate) Add(d, 0);
-        }
-
-        /// <summary>A wave file: 16 bit, stereo, 44100 a second.</summary>
-        internal static float[] Wave(byte[] b)
-        {
-            if (b.Length < 44 || BitConverter.ToInt16(b, 20) != 1 || BitConverter.ToInt16(b, 22) != 2 || BitConverter.ToInt32(b, 24) != Rate || BitConverter.ToInt16(b, 34) != 16) throw new InvalidDataException("Not such a wave file");
-            int at = 12;
-            while (at + 8 < b.Length && System.Text.Encoding.ASCII.GetString(b, at, 4) != "data") at += 8 + BitConverter.ToInt32(b, at + 4);
-            if (at + 8 >= b.Length) throw new InvalidDataException("Nothing in it");
-            float[] d = new float[Math.Min(BitConverter.ToInt32(b, at + 4), b.Length - at - 8) / 4 * 2];
-            for (int i = 0; i < d.Length; i++) d[i] = BitConverter.ToInt16(b, at + 8 + i * 2) / 32768f;
-            return d;
-        }
+        internal bool InAir(string name) { Sfx s; lock (gate) { float[] d = Enum.TryParse(name, out s) ? Of(s) : null; return d != null && voices.Any(v => v.Data == d); } }
 
         float[] Usual(Sfx s)
         {
@@ -333,7 +273,6 @@ namespace GVault
                 if (v.Pos < 0.2 * Rate * 2) gain *= 0.7f;
                 v.Fall = v.Gain / (0.03f * Rate);
             }
-            if (extra != null && !starter && data.Length >= Rate * 2) foreach (Voice v in voices) if (v.Fall == 0 && v.Data != data && v.Data.Length >= Rate * 2) v.Fall = v.Gain / (0.3f * Rate); // its long sounds make room for each other
             if (voices.Count > 8) { Voice first = voices.FirstOrDefault(v => v.Fall == 0); if (first != null) first.Fall = first.Gain / (0.03f * Rate); }
             if (from < data.Length) voices.Add(new Voice { Data = data, Pos = from, Gain = gain });
         }
@@ -353,8 +292,6 @@ namespace GVault
                 late = null;
                 float[] d;
                 if (own.TryGetValue(Sfx.Logo, out d)) foreach (Voice v in voices) if (v.Data == d) v.Fall = v.Gain / (0.9f * Rate);
-                d = Extra("Welcome");
-                if (d != null) foreach (Voice v in voices) if (v.Data == d) v.Fall = v.Gain / (0.9f * Rate);
             }
         }
 
@@ -429,7 +366,6 @@ namespace GVault
         {
             themeNow = t;
             lookNow = look;
-            Wear(look);
             if (list != null) { list.Use(look); return; }
             if (themeAsked == t.Name) return;
             themeAsked = t.Name;

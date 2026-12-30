@@ -52,7 +52,7 @@ namespace GVault
                 }
         }
 
-        static readonly string[] themeSongs = { "Classic", "Home Screen", "Shizuka Night", "Lantern Road", "Horizon", "First Light", "Sky", "Above the Clouds", "Tiles", "Glass Window", "Still water", "Silver Wave" };
+        static readonly string[] themeSongs = { "Classic", "Home Screen", "Horizon", "First Light", "Sky", "Above the Clouds", "Tiles", "Glass Window", "Still water", "Silver Wave" };
         static string SongOf(string look) { return themeSongs[Array.IndexOf(themeSongs, look) + 1]; }
 
         static void SongSteps()

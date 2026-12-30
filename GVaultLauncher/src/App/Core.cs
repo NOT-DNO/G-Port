@@ -11,7 +11,7 @@ namespace GVault
     public static class AppInfo
     {
         public const string Name = "G-Port";
-        public const string Version = "4.1.0";
+        public const string Version = "4.1.1";
     }
 
     /// <summary>Everything the launcher writes lives in %LOCALAPPDATA%\G-Port\data, apart from the program. The installer's lang.h knows this place too.</summary>

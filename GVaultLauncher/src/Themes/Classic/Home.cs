@@ -121,7 +121,7 @@ namespace GVault
                 word.Play(moving, LiveMark.Letters);
                 a();
                 b();
-                if (!leaving && !S.Audio.Arrive()) S.Audio.Play(moving ? Sfx.Logo : Sfx.Open);
+                if (!leaving) S.Audio.Play(moving ? Sfx.Logo : Sfx.Open);
             };
             bool begun = false;
             Loaded += delegate { if (begun) return; begun = true; WhenSeen(begin); };
@@ -183,7 +183,7 @@ namespace GVault
             if (leaving) return;
             leaving = true;
             S.Audio.FadeLogo();
-            S.Audio.Enter();
+            S.Audio.Play(Sfx.Open);
             Ui.To(this, OpacityProperty, 0, 260, 0, () => S.Dismiss(this));
         }
 
@@ -324,7 +324,7 @@ namespace GVault
         TopBar Bar { get { return bars[tab]; } }
         public override double HintsFromBottom { get { return 28; } }
         public int Tab { get { return tab; } }
-        public override void Tick() { if (bare) return; if (dusk != null) dusk.Tick(); else if (mosaic != null) mosaic.Tick(); else foreach (TopBar b in bars) b.Tick(); }
+        public override void Tick() { if (dusk != null) dusk.Tick(); else if (mosaic != null) mosaic.Tick(); else foreach (TopBar b in bars) b.Tick(); }
 
         public void SwitchTab(int n)
         {
@@ -342,7 +342,6 @@ namespace GVault
         /// <summary>Jumps to a game, e.g. the one that is running.</summary>
         public void Reveal(Game g)
         {
-            if (S.Made != null) { S.StudioPick(g); return; }
             if ((S.Airy || S.Evened) && g.IsApp) { S.Go("Apps"); return; }
             if (S.Horizon) { Refresh(); dusk.Reveal(g); return; }
             if (S.Tiled || S.Calm) { Refresh(); mosaic.Reveal(g); return; }
@@ -357,18 +356,6 @@ namespace GVault
 
         public override void Refresh()
         {
-            if (S.Made != null)
-            {
-                if (dusk != null) { Children.Remove(dusk); dusk = null; }
-                if (mosaic != null) { Children.Remove(mosaic); mosaic = null; }
-                foreach (UIElement e in Children) e.Visibility = Visibility.Collapsed;
-                strip.Children.Clear();
-                items.Clear();
-                tab = index = 0;
-                bare = true;
-                return;
-            }
-            if (bare) { bare = false; foreach (UIElement e in Children) e.Visibility = Visibility.Visible; }
             if (S.Horizon != (dusk != null) || S.Tiled != (Mosaic != null) || S.Calm != (Water != null))
             {
                 if (dusk != null) Children.Remove(dusk);
@@ -659,8 +646,7 @@ namespace GVault
         static readonly Brush SongPlate = Ui.Solid(170, 10, 13, 20);
         /// <summary>For the self-test.</summary>
         public Pill First { get { return play; } }
-        bool bare; // the pages of a theme made with the Studio are over it
-        public override void Shown() { if (bare) return; if (dusk != null) { dusk.Shown(); return; } if (mosaic != null) { mosaic.Shown(); return; } Bar.SetActive(false); Paint(); ShowSelected(false); Tick(); S.UpdateHints(); }
+        public override void Shown() { if (dusk != null) { dusk.Shown(); return; } if (mosaic != null) { mosaic.Shown(); return; } Bar.SetActive(false); Paint(); ShowSelected(false); Tick(); S.UpdateHints(); }
 
         void Accept()
         {

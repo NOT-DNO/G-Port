@@ -84,7 +84,7 @@ namespace GVault
         public void Queue(Game g, bool first)
         {
             if (first) now = g;
-            if (!Wants(g) || (!store.Settings.OnlineMusic && inside.ContainsKey(g.Id))) return;
+            if (!Wants(g) || (!store.Settings.MusicOnline && inside.ContainsKey(g.Id))) return;
             lock (queue)
             {
                 DateTime at;
@@ -114,12 +114,12 @@ namespace GVault
                 bool found = false, again = false;
                 try
                 {
-                    NameFinder.Ensure(g, store.Settings.OnlineArt);
+                    NameFinder.Ensure(g, store.Settings.ArtOnline);
                     string title = g.Title;
                     int half;
                     MusicTrack t = Find(g, out half);
                     if (title != g.Title && g.Matched) again = true; // the user has said meanwhile what it is
-                    else if (!g.MusicPicked && (t != null || store.Settings.OnlineMusic))
+                    else if (!g.MusicPicked && (t != null || store.Settings.MusicOnline))
                     {
                         g.Music = t == null ? null : t.Url;
                         g.MusicName = t == null ? null : t.Name;
@@ -165,7 +165,7 @@ namespace GVault
             bool all = true;
             // For the game on the screen everything is asked at once. The others go step by step, which is less work.
             bool haste = g == now;
-            Task<MusicTrack> net = haste && store.Settings.OnlineMusic ? Task.Run(() => Online(g, out top, out all)) : null, film = haste && store.Settings.OnlineMusic ? Task.Run(() => Trailer(g)) : null;
+            Task<MusicTrack> net = haste && store.Settings.MusicOnline ? Task.Run(() => Online(g, out top, out all)) : null, film = haste && store.Settings.MusicOnline ? Task.Run(() => Trailer(g)) : null;
             Own own;
             if (!inside.TryGetValue(g.Id, out own))
             {
@@ -174,7 +174,7 @@ namespace GVault
                 try { own = inside.GetOrAdd(g.Id, id => InGameFolder(g)); }
                 finally { if (mine) disk.Release(); }
             }
-            if (own.Score >= MenuSongs.Sure || !store.Settings.OnlineMusic) return own.Track;
+            if (own.Score >= MenuSongs.Sure || !store.Settings.MusicOnline) return own.Track;
             MusicTrack best = net == null ? Online(g, out top, out all) : net.GetAwaiter().GetResult();
             if (!all) half = 2 + top;
             return best ?? own.Track ?? (film == null ? Trailer(g) : film.GetAwaiter().GetResult()) ?? Listed(g) ?? Series(g);
@@ -289,7 +289,7 @@ namespace GVault
             while (true)
             {
                 Game g = null;
-                if (store.Settings.GameMusic && store.Settings.OnlineMusic && Pending == 0)
+                if (store.Settings.GameMusic && store.Settings.MusicOnline && Pending == 0)
                     lock (store.Gate) g = store.Games.Where(x => x.MusicHalf > 0 && x.Installed && !x.IsApp && !x.MusicPicked && x.MusicVersion == Current && (x != now || Missing(x))).OrderByDescending(x => Missing(x)).ThenBy(x => x.MusicHalf).ThenByDescending(x => x.LastPlayed).FirstOrDefault();
                 if (g == null) { Thread.Sleep(2000); continue; }
                 try
@@ -635,7 +635,7 @@ namespace GVault
         void Prepare(Game g)
         {
             string url = g.Music;
-            if (!store.Settings.GameMusic || string.IsNullOrEmpty(url) || url[1] == ':' || (!store.Settings.OnlineMusic && !Inside(url))) return;
+            if (!store.Settings.GameMusic || string.IsNullOrEmpty(url) || url[1] == ':' || (!store.Settings.MusicOnline && !Inside(url))) return;
             try { Buffer(url, g.InstallDir); }
             catch (Exception e) { Log.Error("Preparing music for " + g.Title, e); }
         }

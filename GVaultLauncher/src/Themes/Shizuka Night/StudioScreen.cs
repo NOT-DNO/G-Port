@@ -14,7 +14,8 @@ namespace GVault
     {
         readonly St.Player player = new St.Player();
         readonly LiveWorld world;
-        readonly TextBlock note = new TextBlock { FontSize = 30, TextAlignment = TextAlignment.Center, TextWrapping = TextWrapping.Wrap, MaxWidth = 900, IsHitTestVisible = false, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+        /// <summary>Between the menu and the figure in the picture, not on her.</summary>
+        internal readonly TextBlock note = new TextBlock { FontSize = 30, TextAlignment = TextAlignment.Center, TextWrapping = TextWrapping.Wrap, Width = 720, Margin = new Thickness(370, 0, 0, 0), IsHitTestVisible = false, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Center };
         St.Theme theme;
         string last = "Games", from = "Games"; // the page now, and the one the settings were opened from
         int keys;
@@ -130,8 +131,8 @@ namespace GVault
         void Say()
         {
             string s = "";
-            if (Place == "Hub" && world.List("News").Count == 0) s = world.NewsCame == false ? "News could not be loaded" : "Loading...";
-            else if (Place == "Store" && world.List("Offers").Count == 0) s = world.OffersCame == false ? "The store could not be loaded. Check your connection and try again." : "Loading...";
+            if (Place == "Hub" && world.List("News").Count == 0) s = world.NewsCame == false ? Net.Why("News could not be loaded") : "Loading...";
+            else if (Place == "Store" && world.List("Offers").Count == 0) s = world.OffersCame == false ? Net.Why("The store could not be loaded. Check your connection and try again.") : "Loading...";
             else if ((Place == "Games" || Place == "Library" || Place == "Game page") && St.Game.All.Count == 0) s = "No games here yet. Add one, or add a games folder in Settings.";
             else if (Place == "Apps" && world.List("Apps").Count == 0) s = "No apps here yet. Add a program in Settings, under Library.";
             note.Text = s == "" ? "" : Lang.T(s);
@@ -217,7 +218,7 @@ namespace GVault
         StudioScreen NewStudio() { return new StudioScreen(this); }
 
         /// <summary>The page of the theme, brought to the front.</summary>
-        StudioScreen Studio()
+        internal StudioScreen Studio()
         {
             StudioScreen s = stack[stack.Count - 1] as StudioScreen;
             if (s != null) return s;

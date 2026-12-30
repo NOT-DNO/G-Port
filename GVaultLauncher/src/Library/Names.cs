@@ -95,13 +95,14 @@ namespace GVault
 
         static string Tidy(string name) { return Regex.Replace(Regex.Replace(name, @"[\u2122\u00ae\u00a9]", ""), @"\s+", " ").Trim(); }
 
-        /// <summary>Without the words that people who share files add, and with spaces: "GodOfWar2.v1.0.2-NTSC" becomes "God Of War 2".</summary>
+        /// <summary>Without what a file name has besides the name, and with spaces: "GodOfWar2.v1.0.2-NTSC" becomes "God Of War 2".</summary>
         public static string Plain(string title)
         {
             string t = Regex.Replace(title, @"\([^)]*\)|\[[^\]]*\]", " ");
             t = Regex.Replace(t, @"\bv\d+([. ]\d+)*\b|\b\d+(\.\d+){2,}\b", " ", RegexOptions.IgnoreCase);
             t = Regex.Replace(t, @"[._]+", " ");
-            t = Regex.Replace(t, @"(?<![A-Za-z])(repack|fitgirl|dodi|codex|rune|empress|skidrow|elamigos|razor1911|multi\d+|nsp|nsz|xci|iso|pkg|ntsc|pal|usa|eur|jpn|win64|win32|x64|x86|portable)(?![A-Za-z])", " ", RegexOptions.IgnoreCase);
+            if (t.Any(char.IsLower)) t = Regex.Replace(t, @"(?<=\w)-[A-Z]{4,}\s*$", " "); // a mark in capitals at the end of a file name; Spider-Man stays
+            t = Regex.Replace(t, @"(?<![A-Za-z])(multi\d+|nsp|nsz|xci|iso|pkg|ntsc|pal|usa|eur|jpn|win64|win32|x64|x86|portable)(?![A-Za-z])", " ", RegexOptions.IgnoreCase);
             t = t.Trim(new[] { (char)32, (char)45, (char)43 });
             if (!t.Contains(" ")) t = Regex.Replace(t, @"(?<=[a-z])(?=[A-Z0-9])", " ");
             t = Regex.Replace(t, @"\s+", " ").Trim(' ', '-', ':', '+');

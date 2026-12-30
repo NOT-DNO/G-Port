@@ -256,7 +256,7 @@ namespace GVault
                     if (n == 1) j.Add(Do1(() => { clean(); before = Memory(); }, 50));
                 }
                 j.Add(Do1(clean, 1500));
-                j.Add(Do1(() => { clean(); int held = all.Count(w => w.IsAlive); Check(name + ": of 12 closed ones " + held + " are still held, memory " + before + " to " + Memory() + " MB", held < 4); }, 50));
+                j.Add(Do1(() => { clean(); int held = all.Select(w => w.Target).Where(x => x != null && x != shell.Front).Distinct().Count(); /* a page that is used again is one, and no leak */ Check(name + ": of 12 closed ones " + held + " are still held, memory " + before + " to " + Memory() + " MB", held < 4); }, 50));
             }
         }
 

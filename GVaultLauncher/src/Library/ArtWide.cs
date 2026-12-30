@@ -34,7 +34,7 @@ namespace GVault
             lock (another) next = another.Remove(g);
             if (!next && !Bare(g)) return;
             // An emulator's own icon says more than anything the web has for its name
-            if (store.Settings.OnlineArt && (next || g.Platform != "Emulator"))
+            if (store.Settings.ArtOnline && (next || g.Platform != "Emulator"))
             {
                 List<string> old = (g.WideSeen ?? "").Split('\n').Where(x => x.Length > 0).ToList();
                 // What it looks like, since several websites have the same picture. Those from before 3.9.11 have only a name.

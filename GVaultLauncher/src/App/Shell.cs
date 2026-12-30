@@ -39,7 +39,8 @@ namespace GVault
         readonly SkyPaint painting = new SkyPaint();
         readonly Evening evening = new Evening();
 
-        readonly StackPanel hints = Ui.Row(), toasts = new StackPanel();
+        readonly StackPanel hints = Ui.Row();
+        internal readonly StackPanel toasts = new StackPanel();
         readonly Border tray = new Border();
         readonly List<View> stack = new List<View>();
         readonly DispatcherTimer musicDelay = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(450) };
@@ -138,7 +139,7 @@ namespace GVault
             Activated += delegate { behind = false; Behind(sky.Showing == -2); };
             StateChanged += delegate { Behind(sky.Showing == -2); if (WindowState == WindowState.Minimized) { backdrop.StopClip(true); Ui.After(1500, Smaller); } else if (!backdrop.ClipOn) clipDelay.Start(); };
             clipDelay.Tick += delegate { clipDelay.Stop(); ShowClip(); };
-            clips.Ready += g => Dispatcher.BeginInvoke(new Action(() => { if (g != focused || clipDelay.IsEnabled) return; ShowClip(); if (due != null && !ClipComing(g)) StartSong(); }));
+            clips.Ready += g => Dispatcher.BeginInvoke(new Action(() => { if (g != focused || clipDelay.IsEnabled) return; if (!clips.Without(g)) ShowClip(); /* else it would ask again, and be told again, without end */ if (due != null && !ClipComing(g)) StartSong(); }));
             backdrop.ClipBegan += delegate { if (due != null && sung == focused) StartSong(); };
             // The trailer's own sound goes round with its picture.
             backdrop.ClipTurns += delegate { if (shownClip != null) Audio.Prepare(shownClip.Start); };
@@ -206,6 +207,7 @@ namespace GVault
             Ui.After(2500, () => { if (Made != null) World.Fetch(); else if (Airy || Evened) Feeds.Ahead(VisibleGames().ToList(), Evened); });
             Ui.After(4000, SharpenAll);
             Bell.Start();
+            News();
             Power.Watch(() => IsActive && !Scanning && Sessions.Current == null && Sky.Showing == -2 && Settings.Motion && !Upscaler.Busy && Art.Pending == 0, ApplyUpscaler);
             if (Settings.ScanOnStart || Store.Games.Count == 0) Scan(); else ScanEmulatorsOnly();
         }
@@ -443,7 +445,7 @@ namespace GVault
         /// <summary>The game on the screen will have a video in a moment.</summary>
         bool ClipComing(Game g)
         {
-            return g == focused && MayMove(g) && !backdrop.ClipVisible && !clips.Without(g) && (Settings.OnlineArt || ClipService.Local(g) != null);
+            return g == focused && MayMove(g) && !backdrop.ClipVisible && !clips.Without(g) && (Settings.ArtOnline || ClipService.Local(g) != null);
         }
 
         bool clipHeld, alone; // the video is there and waits for the song; it has waited long enough
@@ -454,7 +456,7 @@ namespace GVault
             Game g = focused;
             if (!MayMove(g) || backdrop.ClipOn) return;
             Clip c = ClipService.Local(g);
-            if (c == null) { if (Settings.OnlineArt) clips.Want(g); return; }
+            if (c == null) { if (Settings.ArtOnline) clips.Want(g); return; }
             if (!alone && g == sung && !songOut && due == null && Settings.GameMusic)
             {
                 // Its song is still being looked for or loaded: they start together.
@@ -462,7 +464,7 @@ namespace GVault
                 return;
             }
             clipHeld = false;
-            if (c.Old && Settings.OnlineArt) clips.Want(g);
+            if (c.Old && Settings.ArtOnline) clips.Want(g);
             clips.Soon(Next(g));
             shownClip = c;
             ClipService.Shown(g, c);
@@ -477,7 +479,7 @@ namespace GVault
         /// <summary>The games beside this one on the home row, whose videos had better be there when the user moves on.</summary>
         public IEnumerable<Game> Next(Game g)
         {
-            if (!Videos || !Settings.OnlineArt) return new Game[0];
+            if (!Videos || !Settings.ArtOnline) return new Game[0];
             return Beside(g).Where(x => !x.ClipOff && string.IsNullOrEmpty(x.CustomClip)).ToList();
         }
 
@@ -640,6 +642,7 @@ namespace GVault
         void MusicResults(Game g, string text)
         {
             if (text.Length == 0) return;
+            if (!Net.Online) { Toast(Lang.T(Net.Off)); return; }
             Toast(Lang.F("Searching for {0}", text));
             Net.Later("Music search", () => MusicService.Search(text), r =>
             {
@@ -823,6 +826,8 @@ namespace GVault
         public void UpdateHints()
         {
             if (stack.Count == 0) return; // still being built
+            bool menu = Front is Sheet; // messages go to the other side, not over its rows
+            Ui.At(toasts, menu ? HorizontalAlignment.Left : HorizontalAlignment.Right, VerticalAlignment.Top, menu ? 60 : 0, 120, menu ? 0 : 60, 0);
             hints.Children.Clear();
             Hint[] all = Front.Hints;
             bool own = modals.Children.Count == 0 && all.Length > 0;
@@ -1214,7 +1219,7 @@ namespace GVault
             if (running) m.Add(new MenuItemDef(Glyph.Close, Lang.T("Close game"), AskCloseGame));
             m.Add(new MenuItemDef(g.Favorite ? Glyph.HeartFull : Glyph.Heart, g.Favorite ? Lang.T("Remove from favorites") : Lang.T("Add to favorites"), () => ToggleFavorite(g)));
             if (Achievements.Known(g) != null && !(stack[stack.Count - 1] is AchievementsScreen)) m.Add(new MenuItemDef(Glyph.Check, g.Platform == "PlayStation 3" ? Lang.T("Trophies") : Lang.T("Achievements"), () => OpenAchievements(g)));
-            if (!g.IsApp && Settings.OnlineArt) m.Add(new MenuItemDef(Glyph.Search, Lang.T("Fix this game"), () => FixMenu(g)));
+            if (!g.IsApp && Settings.ArtOnline) m.Add(new MenuItemDef(Glyph.Search, Lang.T("Fix this game"), () => FixMenu(g)));
             m.Add(new MenuItemDef(Glyph.Edit, Lang.T("Rename"), () => ShowModal(new TextPrompt(this, Lang.T("Name"), g.Title, t =>
             {
                 if (t.Length == 0) return;
@@ -1224,7 +1229,7 @@ namespace GVault
             }, null))));
             m.Add(new MenuItemDef(Glyph.Picture, Lang.T("Choose cover"), () => PickArt(g, true)));
             m.Add(new MenuItemDef(Glyph.Screen, Lang.T("Choose background"), () => PickArt(g, false)));
-            if (Store.Settings.OnlineArt) m.Add(new MenuItemDef(Glyph.Refresh, Lang.T("Find another background"), () => { Toast(Lang.T("Looking for a picture...")); Art.Another(g); }));
+            if (Store.Settings.ArtOnline) m.Add(new MenuItemDef(Glyph.Refresh, Lang.T("Find another background"), () => { Toast(Lang.T("Looking for a picture...")); Art.Another(g); }));
             if (!g.IsApp) m.Add(new MenuItemDef(Glyph.Play, Lang.T("Background video"), () => ClipMenu(g)));
             if (!g.IsApp) m.Add(new MenuItemDef(Glyph.Music, Lang.T("Game music"), () => MusicMenu(g)));
             m.Add(new MenuItemDef(Glyph.Refresh, Lang.T("Reset and reload artwork"), () =>
@@ -1330,7 +1335,7 @@ namespace GVault
         {
             Audio.Play(Sfx.Open);
             List<MenuItemDef> m = new List<MenuItemDef> { new MenuItemDef(Glyph.Picture, Lang.T("Choose cover"), () => PickArt(g, true)), new MenuItemDef(Glyph.Screen, Lang.T("Choose background"), () => PickArt(g, false)) };
-            if (Store.Settings.OnlineArt) m.Add(new MenuItemDef(Glyph.Refresh, Lang.T("Find another background"), () => { Toast(Lang.T("Looking for a picture...")); Art.Another(g); }));
+            if (Store.Settings.ArtOnline) m.Add(new MenuItemDef(Glyph.Refresh, Lang.T("Find another background"), () => { Toast(Lang.T("Looking for a picture...")); Art.Another(g); }));
             if (!g.IsApp) m.Add(new MenuItemDef(Glyph.Play, Lang.T("Background video"), () => ClipMenu(g)));
             ShowModal(new Sheet(this, Lang.T("Pictures"), Lang.Name(g.Title), m));
         }
@@ -1557,7 +1562,7 @@ namespace GVault
         public void MainMenu()
         {
             Audio.Play(Sfx.Open);
-            ShowModal(new Sheet(this, AppInfo.Name, null, new List<MenuItemDef>
+            List<MenuItemDef> m = new List<MenuItemDef>
             {
                 new MenuItemDef(Glyph.Info, Lang.T("Hub"), () => Go("Hub")),
                 new MenuItemDef(Glyph.Library, Lang.T("Library"), () => Go("Library")),
@@ -1568,7 +1573,9 @@ namespace GVault
 
                 new MenuItemDef(Glyph.Minimize, Lang.T("Minimize"), () => WindowState = WindowState.Minimized),
                 new MenuItemDef(Glyph.Power, Lang.T("Power"), PowerMenu)
-            }));
+            };
+            if (Updates.Newer != null) m.Insert(m.Count - 2, new MenuItemDef(Glyph.Refresh, Lang.T("New version"), AskUpdate) { Value = Updates.Newer });
+            ShowModal(new Sheet(this, AppInfo.Name, null, m));
         }
 
         public void PowerMenu()
@@ -1605,10 +1612,47 @@ namespace GVault
 
         public static readonly int ShowMessage = RegisterWindowMessage("GVaultLauncher.Show");
 
+        /// <summary>Full screen stays full screen. Programs that lay windows out as tiles (GlazeWM, komorebi, FancyZones) else give it a part of the screen, or the room beside a bar.</summary>
+        static void Hold(IntPtr w, IntPtr at)
+        {
+            WindowPos p = (WindowPos)Marshal.PtrToStructure(at, typeof(WindowPos));
+            if ((p.Flags & 3) == 3 || p.X <= -30000 && p.Y <= -30000) return; // neither moved nor resized, or minimized
+            Edges want = new Edges { Left = p.X, Top = p.Y, Right = p.X + Math.Max(1, p.Width), Bottom = p.Y + Math.Max(1, p.Height) }; ScreenInfo s = new ScreenInfo { Size = Marshal.SizeOf(typeof(ScreenInfo)) };
+            if (!GetMonitorInfo((p.Flags & 3) == 0 ? MonitorFromRect(ref want, 2) : MonitorFromWindow(w, 2), ref s)) return;
+            p.X = s.All.Left; p.Y = s.All.Top; p.Width = s.All.Right - s.All.Left; p.Height = s.All.Bottom - s.All.Top; p.Flags &= ~3; Marshal.StructureToPtr(p, at, false);
+        }
+        bool fitting; int fits, fitFrom;
+        /// <summary>Is it as large as its screen, or need it not be?</summary>
+        bool Fits(IntPtr w)
+        {
+            if (testing || !Settings.Fullscreen || WindowStyle != WindowStyle.None || IsIconic(w) || !IsWindowVisible(w)) return true; Edges r; ScreenInfo s = new ScreenInfo { Size = Marshal.SizeOf(typeof(ScreenInfo)) };
+            if (!GetWindowRect(w, out r) || r.Left <= -30000 || !GetMonitorInfo(MonitorFromWindow(w, 2), ref s)) return true;
+            return r.Left == s.All.Left && r.Top == s.All.Top && r.Right == s.All.Right && r.Bottom == s.All.Bottom;
+        }
+        /// <summary>Back to the whole screen. Whoever insists on another size wins after ten times in five seconds: no endless fight.</summary>
+        void Fit(IntPtr w)
+        {
+            fitting = false; if (Fits(w)) return; int now = Environment.TickCount; if (now - fitFrom > 5000 || now < fitFrom) { fitFrom = now; fits = 0; } if (++fits > 10) return;
+            SetWindowPos(w, IntPtr.Zero, 0, 0, 1, 1, 0x2 | 0x4 | 0x10); // Hold gives it the size and the place; the order of the windows stays
+            if (!Fits(w)) { fitting = true; Ui.After(250, () => Fit(w)); }
+        }
+        [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr w, out Edges r);
+        [DllImport("user32.dll")] static extern bool IsIconic(IntPtr w);
+        [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr w);
+        [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr w, IntPtr after, int x, int y, int width, int height, int flags);
+        [StructLayout(LayoutKind.Sequential)] struct WindowPos { public IntPtr Window, After; public int X, Y, Width, Height, Flags; }
+        [StructLayout(LayoutKind.Sequential)] struct Edges { public int Left, Top, Right, Bottom; }
+        [StructLayout(LayoutKind.Sequential)] struct ScreenInfo { public int Size; public Edges All, Work; public int Flags; }
+        [DllImport("user32.dll")] static extern IntPtr MonitorFromRect(ref Edges r, int how);
+        [DllImport("user32.dll")] static extern IntPtr MonitorFromWindow(IntPtr w, int how);
+        [DllImport("user32.dll")] static extern bool GetMonitorInfo(IntPtr m, ref ScreenInfo i);
+
         IntPtr Hook(IntPtr w, int msg, IntPtr a, IntPtr b, ref bool handled)
         {
             if (msg == 0x0312 && a.ToInt32() == 1) { ComeBack(); handled = true; }
             else if (msg == ShowMessage) { BringUp(); handled = true; } // a second copy was started
+            else if (msg == 0x0046 && !testing && Settings.Fullscreen && WindowStyle == WindowStyle.None) Hold(w, b);
+            else if (msg == 0x0047 && !fitting && !Fits(w)) { fitting = true; Ui.After(80, () => Fit(w)); } // moved without being asked
             return IntPtr.Zero;
         }
 

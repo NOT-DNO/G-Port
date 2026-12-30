@@ -14,10 +14,19 @@ namespace GVault
     public static class Net
     {
         static Net() { ServicePointManager.DefaultConnectionLimit = 16; } // Windows allows 2 at a time by default
+
+        /// <summary>Settings, System, Go online. Every request of G-Port goes through Client, so off means none at all.</summary>
+        public static volatile bool Online = true;
+        /// <summary>What a page says then.</summary>
+        public const string Off = "Offline. See Settings, System.";
+        public static string Why(string otherwise) { return Online ? otherwise : Off; }
+
         class Client : WebClient
         {
             protected override WebRequest GetWebRequest(Uri address)
             {
+                if (!Online) throw new WebException(Off);
+                Interlocked.Increment(ref Asked);
                 HttpWebRequest r = (HttpWebRequest)base.GetWebRequest(address);
                 r.Timeout = 20000;
                 r.ReadWriteTimeout = 20000;
@@ -26,6 +35,9 @@ namespace GVault
                 return r;
             }
         }
+
+        /// <summary>How many requests there were. For the tests.</summary>
+        internal static int Asked;
 
         public static byte[] Bytes(string url) { using (Client c = new Client()) return c.DownloadData(url); }
         public static string Text(string url) { return Encoding.UTF8.GetString(Bytes(url)); }
@@ -209,6 +221,7 @@ namespace GVault
         /// <param name="sharp">The largest pictures of the stories, for a page that shows them over half the screen.</param>
         public static void Ahead(List<Game> games, bool sharp)
         {
+            if (!Net.Online) return;
             foreach (Func<List<NewsItem>> f in new Func<List<NewsItem>>[] { () => Library(games), Latest })
             {
                 Func<List<NewsItem>> get = f;
@@ -226,6 +239,7 @@ namespace GVault
 
         public static List<NewsItem> Library(List<Game> games)
         {
+            if (!Net.Online) return Known("library") ?? new List<NewsItem>(); // what is on this PC already
             return Keep("library", () =>
             {
                 // All games at once: Steam takes up to half a second for each.
@@ -254,6 +268,7 @@ namespace GVault
 
         public static List<NewsItem> Latest()
         {
+            if (!Net.Online) return Known("latest") ?? new List<NewsItem>();
             return Keep("latest", () => Rss("https://www.eurogamer.net/feed", "Eurogamer").Take(6).ToList());
         }
 
@@ -296,6 +311,7 @@ namespace GVault
         /// <summary>section: specials, new_releases, top_sellers or coming_soon.</summary>
         public static List<StoreItem> Store(string section)
         {
+            if (!Net.Online) return new List<StoreItem>(); // old prices would be wrong
             return Keep("store " + section, () =>
             {
                 object all = Keep("store", () => Net.Json("https://store.steampowered.com/api/featuredcategories/?l=english"));

@@ -49,6 +49,8 @@ namespace GVault
             if (launch != null && launch.StartsWith("night")) return RunNight(store, launch);
             if (launch != null && launch.StartsWith("waves-")) return RunWaves(store, launch);
             if (launch != null && launch.StartsWith("social-")) return RunSocial(store, launch);
+            if (launch != null && launch.StartsWith("idle-")) return RunIdle(store, launch);
+            if (launch != null && launch.StartsWith("safe")) return RunSafe(store, launch);
             if (launch == "music") return RunMusic(store);
             if (launch != null && launch.StartsWith("row-")) return RunRow(store, launch);
             if (launch != null && launch.StartsWith("songs-")) return RunSongs(store, launch);

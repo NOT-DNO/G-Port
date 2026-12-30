@@ -6,3 +6,5 @@ G-Port Setup.exe
 # what G-Port and its tests save
 data/
 report.txt
+Test results/
+Speed history.json

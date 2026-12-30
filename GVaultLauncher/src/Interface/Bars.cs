@@ -23,10 +23,11 @@ namespace GVault
         readonly string here;
         readonly List<Item> items = new List<Item>();
         Avatar avatar;
-        TextBlock name, status;
+        TextBlock name, status; // the second only in Still water, at the right
         DayClock clock;
-        PlayerTag tag; // the name with the Steam status, in the themes that have it
-        FrameworkElement ring; // the light at the bell
+        PlayerTag tag; // the name with the Steam status
+        TextBlock sign; // the bell
+        FrameworkElement ring; // its light
         string look;
         int index, over = -1; // chosen with the keys; under the pointer
         public bool Active { get; private set; }
@@ -49,8 +50,7 @@ namespace GVault
             name = Ui.Text("", 21, Ui.White, Ui.Semi);
             name.MaxWidth = 300;
             status = Ui.Text("", 15, Ui.Soft, Ui.Normal);
-            tag = Notices.In(look) ? new PlayerTag(name, 15) : null;
-            ring = null;
+            tag = new PlayerTag(name, look == "Sky" ? 18 : 15);
             if (look == "Sky") Sky(); else if (look == "Horizon") Horizon(); else if (look == "Tiles") Mosaic(); else if (look == "Still water") Calm(); else Classic();
             Tick();
             Paint();
@@ -64,11 +64,9 @@ namespace GVault
             avatar.CornerRadius = new CornerRadius(30);
             avatar.BorderThickness = new Thickness(0);
             name.FontSize = 23;
-            status.FontSize = 18;
-            StackPanel words = new StackPanel { Margin = new Thickness(16, -3, 0, 0), VerticalAlignment = VerticalAlignment.Center }, places = Ui.Row();
-            words.Children.Add(name);
-            words.Children.Add(status);
-            Children.Add(Ui.At(Who(Ui.Row(avatar, words), new Thickness(5, 4, 28, 4)), HorizontalAlignment.Left, VerticalAlignment.Center, 16, 0, 0, 0));
+            StackPanel places = Ui.Row();
+            tag.Margin = new Thickness(16, -3, 0, 0);
+            Children.Add(Ui.At(Who(Ui.Row(avatar, tag), new Thickness(5, 4, 28, 4)), HorizontalAlignment.Left, VerticalAlignment.Center, 16, 0, 0, 0));
             foreach (string p in Places)
             {
                 string place = p;
@@ -82,7 +80,7 @@ namespace GVault
             Children.Add(Ui.At(places, HorizontalAlignment.Center, VerticalAlignment.Center, 0, 0, 0, 0));
             clock = new DayClock(S, 24, Ui.Normal, 16);
             clock.Margin = new Thickness(14, -3, 0, 0);
-            Children.Add(Ui.At(Ui.Row(More(), clock), HorizontalAlignment.Right, VerticalAlignment.Center, 0, 0, 28, 0));
+            Children.Add(Ui.At(Ui.Row(Bells(), More(), clock), HorizontalAlignment.Right, VerticalAlignment.Center, 0, 0, 28, 0));
         }
 
         /// <summary>A plate in the middle with all the places, and the open one a light tile on it.</summary>
@@ -170,12 +168,10 @@ namespace GVault
             avatar.CornerRadius = new CornerRadius(20);
             avatar.BorderThickness = new Thickness(0);
             name.FontSize = 20;
-            status.FontSize = 15;
             name.Effect = Ui.Halo(12, 0.6);
-            StackPanel words = new StackPanel { Margin = new Thickness(13, -3, 0, 0), VerticalAlignment = VerticalAlignment.Center }, places = Ui.Row();
-            words.Children.Add(name);
-            words.Children.Add(status);
-            Children.Add(Ui.At(Sun(Who(Ui.Row(avatar, words), new Thickness(0, 6, 0, 6)), 1.05), HorizontalAlignment.Left, VerticalAlignment.Top, 69.5, 13, 0, 0));
+            StackPanel places = Ui.Row();
+            tag.Margin = new Thickness(13, -3, 0, 0);
+            Children.Add(Ui.At(Sun(Who(Ui.Row(avatar, tag), new Thickness(0, 6, 0, 6)), 1.05), HorizontalAlignment.Left, VerticalAlignment.Top, 69.5, 13, 0, 0));
             foreach (string p in Places)
             {
                 string place = p;
@@ -192,11 +188,13 @@ namespace GVault
             clock.Time.Effect = Ui.Halo(12, 0.6);
             clock.Day.Effect = Ui.Halo(12, 0.6);
             clock.Margin = new Thickness(12, -3, 0, 0);
-            Border more = More();
+            Border bell = Sun(Bells(), 1.3), more = More();
+            bell.Margin = new Thickness(0, 0, 4, 0);
+            sign.Effect = Ui.Halo(12, 0.6);
             TextBlock dots = (TextBlock)more.Child;
             dots.FontSize = 20;
             dots.Effect = Ui.Halo(12, 0.6);
-            Children.Add(Ui.At(Ui.Row(Sun(more, 1.3), clock), HorizontalAlignment.Right, VerticalAlignment.Top, 0, 17, 19, 0));
+            Children.Add(Ui.At(Ui.Row(bell, Sun(more, 1.3), clock), HorizontalAlignment.Right, VerticalAlignment.Top, 0, 17, 19, 0));
         }
 
         /// <summary>The last item gets a small sun below it, for when it is chosen with the keys.</summary>
@@ -229,7 +227,7 @@ namespace GVault
         /// <summary>The bell, with a green light while there is something new.</summary>
         Border Bells()
         {
-            TextBlock sign = Ui.Icon("\uEA8F", 21, Ui.White);
+            sign = Ui.Icon("\uEA8F", 21, Ui.White);
             ring = new Ellipse { Width = 10, Height = 10, Fill = PlayerTag.Green, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, -3, -4, 0), IsHitTestVisible = false };
             Border b = Add(new Grid { Children = { sign, ring } }, sign, () => S.Bell.Open(), false);
             b.Padding = new Thickness(13, 11, 13, 11);
@@ -247,10 +245,9 @@ namespace GVault
         void Classic()
         {
             Height = 84;
-            StackPanel words = new StackPanel { Margin = new Thickness(12, -2, 0, 0), VerticalAlignment = VerticalAlignment.Center }, places = Ui.Row();
-            words.Children.Add(name);
-            words.Children.Add(status);
-            Children.Add(Ui.At(Who(Ui.Row(avatar, words), new Thickness(6, 5, 26, 5)), HorizontalAlignment.Left, VerticalAlignment.Center, 22, 0, 0, 0));
+            StackPanel places = Ui.Row();
+            tag.Margin = new Thickness(12, -2, 0, 0);
+            Children.Add(Ui.At(Who(Ui.Row(avatar, tag), new Thickness(6, 5, 26, 5)), HorizontalAlignment.Left, VerticalAlignment.Center, 22, 0, 0, 0));
             foreach (string p in Places)
             {
                 string place = p;
@@ -263,7 +260,7 @@ namespace GVault
             Children.Add(Ui.At(places, HorizontalAlignment.Center, VerticalAlignment.Center, 0, 0, 0, 0));
             clock = new DayClock(S, 20, Ui.Normal, 14);
             clock.Margin = new Thickness(16, -3, 0, 0);
-            Children.Add(Ui.At(Ui.Row(More(), clock), HorizontalAlignment.Right, VerticalAlignment.Center, 0, 0, 34, 0));
+            Children.Add(Ui.At(Ui.Row(Bells(), More(), clock), HorizontalAlignment.Right, VerticalAlignment.Center, 0, 0, 34, 0));
         }
 
         Border Add(UIElement content, TextBlock text, Action run, bool on)
@@ -282,11 +279,12 @@ namespace GVault
         public void Tick()
         {
             name.Text = Lang.Name(S.PlayerName);
-            status.Text = S.Status ?? S.Greeting;
-            if (look == "Tiles" || look == "Still water") status.Visibility = S.Status == null ? Visibility.Collapsed : Visibility.Visible; // it greets on the hub
+            status.Text = S.Status ?? "";
+            status.Visibility = S.Status == null ? Visibility.Collapsed : Visibility.Visible;
             clock.Tick();
-            if (tag != null) tag.Tick(look == "Tiles" ? S.Status : null, null); // the others say it at the right
-            if (ring != null) ring.Visibility = S.Bell.Any ? Visibility.Visible : Visibility.Hidden;
+            bool hub = look == "Tiles" || look == "Still water"; // these greet on the hub
+            tag.Tick(look == "Still water" ? null : S.Status, hub ? null : S.Greeting);
+            ring.Visibility = S.Bell.Any ? Visibility.Visible : Visibility.Hidden;
         }
 
         public void Refresh()

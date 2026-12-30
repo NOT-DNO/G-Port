@@ -365,7 +365,8 @@ namespace GVault
         /// <summary>From the settings: everything that is missing is looked for now, and not another day.</summary>
         public void FindMissing()
         {
-            if (!Settings.OnlineArt && !Settings.OnlineMusic) { Toast(Lang.T("Finding things online is turned off in Settings.")); return; }
+            if (!Net.Online) { Toast(Lang.T(Net.Off)); return; }
+            if (!Settings.ArtOnline && !Settings.MusicOnline) { Toast(Lang.T("Finding things online is turned off in Settings.")); return; }
             if (finding.IsEnabled) { Toast(Lang.F("Still looking. {0} left", StillFinding)); return; }
             List<Game> bare = VisibleGames().Where(Lacks).ToList();
             if (bare.Count == 0) { Toast(Lang.T("Nothing is missing. Every game has all it needs.")); return; }

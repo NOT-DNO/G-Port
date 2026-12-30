@@ -13,12 +13,17 @@ namespace GVault
     /// </summary>
     static partial class SelfTest
     {
+        static void PlainNames()
+        {
+            Check("plain: joined words", NameFinder.Plain(Titles.FromFileName("GodOfWar2.v1.0.2-NTSC")) == "God Of War 2");
+            Check("plain: marks of a file name", NameFinder.Plain("Hades_II v0.9 [Some Words]") == "Hades II" && NameFinder.Plain("Hades_II-GROUP") == "Hades II" && NameFinder.Plain("Portal") == "Portal");
+            Check("plain: real names stay", new[] { "Rune", "Spider-Man", "X-COM", "WALL-E", "SUPERHOT", "PAC-MAN", "Empress of the Deep" }.All(n => NameFinder.Plain(n) == n));
+        }
+
         static int RunFinder(LibraryStore store, string launch)
         {
             Check("nothing can be heard", AudioEngine.NoSound);
-            Func<string, string> file = Titles.FromFileName;
-            Check("plain: joined words", NameFinder.Plain(file("GodOfWar2.v1.0.2-NTSC")) == "God Of War 2");
-            Check("plain: words of those who share", NameFinder.Plain("Hades_II v0.9 [FitGirl Repack]") == "Hades II" && NameFinder.Plain("Portal") == "Portal");
+            PlainNames();
             Check("nearly the same", NameFinder.Alike("thewitcher3", "thewicher3") > 0.86 && NameFinder.Alike("skate", "stalker") < 0.6);
             Check("numbers", NameFinder.Numbers("Hades II") == "2" && NameFinder.Numbers("Final Fantasy VII") == NameFinder.Numbers("Final Fantasy 7") && NameFinder.Numbers("Skate 3") != NameFinder.Numbers("Skate 2"));
             Check("lists of songs", MusicService.IsListOf("Skate 3 Soundtrack", "Skate 3") && !MusicService.IsListOf("Skate 3 party mix", "Skate 3") && !MusicService.IsListOf("NBA Live 06", "NBA 06"));

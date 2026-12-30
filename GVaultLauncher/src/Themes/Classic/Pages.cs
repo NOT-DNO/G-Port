@@ -249,7 +249,7 @@ namespace GVault
                 List<NewsItem> l = i == 0 ? library : latest;
                 if (l == null || l.Count == 0)
                 {
-                    cards[i].News(new NewsItem { Title = l == null ? Lang.T("Loading...") : i == 0 ? Lang.T("No news for your games") : Lang.T("News could not be loaded"), From = i == 0 ? Lang.T("From Steam") : Lang.T("Check your connection"), When = DateTime.UtcNow });
+                    cards[i].News(new NewsItem { Title = l == null ? Lang.T("Loading...") : i == 0 ? Lang.T(Net.Why("No news for your games")) : Lang.T(Net.Why("News could not be loaded")), From = i == 0 ? Lang.T("From Steam") : (Net.Online ? Lang.T("Check your connection") : "G-Port"), When = DateTime.UtcNow });
                     opens[i] = null;
                     continue;
                 }
@@ -404,7 +404,7 @@ namespace GVault
             {
                 if (mine != ticket) return;
                 items = r ?? new List<StoreItem>();
-                message.Text = items.Count == 0 ? Lang.T("The store could not be loaded. Check your connection and try again.") : "";
+                message.Text = items.Count == 0 ? Lang.T(Net.Why("The store could not be loaded. Check your connection and try again.")) : "";
                 Build();
             });
         }

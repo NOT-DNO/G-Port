@@ -81,7 +81,7 @@ namespace GVault
                     going.Add(g);
                 }
                 string title = null;
-                try { NameFinder.Ensure(g, store.Settings.OnlineArt); title = g.Title; Resolve(g); }
+                try { NameFinder.Ensure(g, store.Settings.ArtOnline); title = g.Title; Resolve(g); }
                 catch (Exception e) { Log.Error("Art for " + g.Title, e); }
                 lock (queue)
                 {
@@ -117,7 +117,7 @@ namespace GVault
 
             bool finished = true;
             Action<Exception> stop = e => { finished = false; Log.Error("Online art for " + g.Title, e); };
-            if (store.Settings.OnlineArt && g.Platform != "Emulator")
+            if (store.Settings.ArtOnline && g.Platform != "Emulator")
             {
                 try { Online(g, stop); }
                 catch (WebException e) { stop(e); }
@@ -126,7 +126,7 @@ namespace GVault
             Wide(g);
             if (!g.IsApp && g.Platform != "Emulator" && g.CoverPath == null)
                 try { g.Cover = MakeCover(g); } catch (Exception e) { Log.Error("Making a cover for " + g.Title, e); }
-            if (!store.Settings.OnlineArt) return;
+            if (!store.Settings.ArtOnline) return;
             if (!finished) { Later(g); return; }
             g.ArtLook = Clock.Now;
             g.ArtVersion = Current;

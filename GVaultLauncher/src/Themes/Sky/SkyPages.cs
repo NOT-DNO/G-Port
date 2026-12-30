@@ -315,7 +315,7 @@ namespace GVault
                 row.Children.Add(x.All);
             }
             bool any = stories.Count > 0, asked = part == 0 ? askedLibrary : askedLatest;
-            message.Text = any ? "" : !asked ? Lang.T("Loading...") : Lang.T(part == 0 ? "No news for your games" : "News could not be loaded");
+            message.Text = any ? "" : !asked ? Lang.T("Loading...") : Lang.T(Net.Why(part == 0 ? "No news for your games" : "News could not be loaded"));
             Place(false);
             if (S.IsFront(this)) Picture();
             Paint();
@@ -503,7 +503,7 @@ namespace GVault
             Net.Later("Store", () => Feeds.Store(StoreScreen.Keys[n]), r =>
             {
                 if (mine != asked) return;
-                message.Text = r == null || r.Count == 0 ? Lang.T("The store could not be loaded. Check your connection and try again.") : "";
+                message.Text = r == null || r.Count == 0 ? Lang.T(Net.Why("The store could not be loaded. Check your connection and try again.")) : "";
                 Fill(r ?? new List<StoreItem>());
             });
         }

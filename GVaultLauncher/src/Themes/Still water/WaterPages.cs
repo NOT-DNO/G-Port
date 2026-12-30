@@ -472,7 +472,7 @@ namespace GVault
             NewsItem x = at < l.Count ? l[at] : null;
             bool asked = part == 0 ? askedLibrary : askedLatest;
             from.Text = x == null ? "" : Lang.Name(x.From) + "  \u00B7  " + x.Age;
-            Eve.Titled(title, x != null ? x.Title : Lang.T(!asked ? "Loading..." : part == 0 ? "No news for your games" : "News could not be loaded"), 860, 58, 50, 42);
+            Eve.Titled(title, x != null ? x.Title : Lang.T(!asked ? "Loading..." : Net.Why(part == 0 ? "No news for your games" : "News could not be loaded")), 860, 58, 50, 42);
             Ui.Quote(title);
             read.Visibility = number.Visibility = x != null ? Visibility.Visible : Visibility.Hidden;
             number.Text = x != null ? Lang.F("{0} of {1}", at + 1, l.Count) : "";
@@ -884,7 +884,7 @@ namespace GVault
                 if (mine != asked) return;
                 bool same = r != null && items.Count > 0 && r.Count == items.Count && r[0].Id == items[0].Id;
                 items = r ?? new List<StoreItem>();
-                if (!same) { at = 0; Build(items.Count > 0 ? null : Lang.T("The store could not be loaded. Check your connection and try again.")); }
+                if (!same) { at = 0; Build(items.Count > 0 ? null : Lang.T(Net.Why("The store could not be loaded. Check your connection and try again."))); }
             });
         }
 

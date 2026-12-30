@@ -16,7 +16,7 @@ namespace GVault
         {
             store.Load();
             string[] p = launch.Split('-'); if (p[1] == "Still") p[1] = "Still water"; // a name with a space would be cut
-            bool live = p[1] == "live", logic = p[1] == "logic" || live, bell = Notices.In(p[1]);
+            bool live = p[1] == "live", logic = p[1] == "logic" || live, bell = p[1] != "Shizuka";
             Settings o = store.Settings;
             o.SetUp = true; o.Theme = logic ? "Tiles" : p[1]; o.Color = "Gold"; o.Language = p.Contains("Arabic") ? "Arabic" : "English"; o.PlayerName = "Player";
             Lang.Use(o.Language);
@@ -44,7 +44,7 @@ namespace GVault
             if (bell)
             {
                 then(700, () => { Sheet m = shell.Front as Sheet; Check("the bell opens the messages: " + (m == null ? 0 : m.Items.Count), m != null && m.Items.Count == 3 && m.Items.All(x => x.Value == Lang.T("New"))); Check("and they are read", !shell.Bell.Any); Screen("s-3-messages"); shell.Send(Nav.Accept); });
-                then(1500, () => { Check("a message leads to its page: " + shell.Front.GetType().Name, shell.Front.GetType().Name.EndsWith("Hub") || shell.Front.GetType().Name.EndsWith("Store")); Screen("s-4-page"); });
+                then(1500, () => { Check("a message leads to its page: " + shell.Front.GetType().Name, shell.Front.GetType().Name.EndsWith("Hub") || shell.Front.GetType().Name.EndsWith("Store") || shell.Front.GetType().Name == "StoreScreen"); Screen("s-4-page"); });
             }
             foreach (string at in new[] { "Hub", "Library", "Store" }) { string place = at; then(100, () => shell.Go(place)); then(1300, () => Screen("s-5-" + place)); }
             then(100, () => { shell.Go("Games"); shell.OpenSettings(); });

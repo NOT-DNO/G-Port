@@ -72,7 +72,7 @@ namespace GVault
             string[] all = { "Hub", "Store", "Library", "Games" };
             if (n == all.Length)
             {
-                Ui.After(4000, () => { Note("resting on home"); Cpu("resting on home", () => { shell.WindowState = WindowState.Minimized; Ui.After(1500, () => Cpu("minimized, as while a game runs", () => { report.AppendLine("mem   highest: " + peak + " MB, covers kept " + Images.Held / 1048576 + " MB"); shell.Close(); })); }); });
+                Ui.After(4000, () => { Note("resting on home"); uint ui = GetCurrentThreadId(); Cpu("resting on home", () => Rest("4 s later", ui, () => Rest("8 s later", ui, () => Rest("12 s later", ui, () => { shell.WindowState = WindowState.Minimized; Ui.After(1500, () => Cpu("minimized, as while a game runs", () => { report.AppendLine("mem   highest: " + peak + " MB, covers kept " + Images.Held / 1048576 + " MB"); shell.Close(); })); })))); });
                 return;
             }
             shell.Go(all[n]);

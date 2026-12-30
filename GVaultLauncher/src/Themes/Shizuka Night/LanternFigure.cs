@@ -16,7 +16,10 @@ namespace GStudio
     class LanternFigure : FrameworkElement
     {
         const double K = .75, Right = 2450 * K, HX = .84 * 2588 + 130, HY = .84 * 782 - 20; // the page is 1920 wide; the lantern's right side; where it hangs
-        static BitmapImage Pic(string f) { BitmapImage b = new BitmapImage(); b.BeginInit(); b.CacheOption = BitmapCacheOption.OnLoad; using (Stream s = GVault.StudioThemes.File(f)) { b.StreamSource = s; b.EndInit(); } b.Freeze(); return b; }
+        // Her pictures are large, and she is made anew with every page: one copy of each serves for as long as anything still shows it.
+        static readonly Dictionary<string, WeakReference> pics = new Dictionary<string, WeakReference>();
+        static BitmapImage Pic(string f) { WeakReference w; BitmapImage b = pics.TryGetValue(f, out w) ? w.Target as BitmapImage : null; if (b == null) pics[f] = new WeakReference(b = Read(f)); return b; }
+        static BitmapImage Read(string f) { BitmapImage b = new BitmapImage(); b.BeginInit(); b.CacheOption = BitmapCacheOption.OnLoad; using (Stream s = GVault.StudioThemes.File(f)) { b.StreamSource = s; b.EndInit(); } b.Freeze(); return b; }
 
         // the lantern always stays on the page; she is smaller where a page needs more room
         static readonly Dictionary<string, double> size = new Dictionary<string, double> { { "Hub", .76 }, { "Games", .79 }, { "Game page", .77 }, { "Library", .76 }, { "Store", .765 }, { "Apps", .76 }, { "Search", .77 }, { "Settings", .67 } };
@@ -33,7 +36,7 @@ namespace GStudio
         /// <summary>Seconds. Everything that moves follows from it.</summary>
         static readonly DependencyProperty Time = DependencyProperty.Register("Time", typeof(double), typeof(LanternFigure), new PropertyMetadata(0.0, (d, e) => ((LanternFigure)d).Show((double)e.NewValue)));
         double from = 3;
-        void Go() { BeginAnimation(Time, new DoubleAnimation(from, from + 36000, TimeSpan.FromSeconds(36000)) { RepeatBehavior = RepeatBehavior.Forever }); }
+        void Go() { DoubleAnimation a = new DoubleAnimation(from, from + 36000, TimeSpan.FromSeconds(36000)) { RepeatBehavior = RepeatBehavior.Forever }; Timeline.SetDesiredFrameRate(a, 60); BeginAnimation(Time, a); } // enough for what sways slowly, also on a screen of 240 Hz
         void Rest() { from = (double)GetValue(Time); if (from < 3) from = 3; BeginAnimation(Time, null); SetValue(Time, from); }
 
         // the flame is never quite still, and now and then the wind nearly takes it

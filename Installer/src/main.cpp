@@ -20,7 +20,7 @@ struct Shared
     std::atomic<int> mx{ -999 }, my{ -999 }; std::atomic<bool> quit{ false }, hand{ false };
     void send(Event e) { std::lock_guard<std::mutex> g(lock); events.push_back(std::move(e)); }
 } sh;
-struct Options { bool test = false, shots = false, fast = false, stop = false, bare = false; double every = 1.7; std::wstring dir, look, lang; bool turn = false, nocard = false; std::string colour; } opt;
+struct Options { bool test = false, shots = false, fast = false, stop = false, bare = false; double every = 1.7; std::wstring dir, look, lang; bool turn = false, nocard = false, quiet = false; std::string colour; } opt;
 
 struct Feature { const wchar_t *icon, *title, *text; };
 const Feature FEATURES[] = {
@@ -648,7 +648,7 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR, int)
 {
     SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2); CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
     int n; PWSTR* a = CommandLineToArgvW(GetCommandLineW(), &n);
-    for (int i = 1; i < n; i++) { if (!lstrcmpW(a[i], L"--lang") && i + 1 < n) opt.lang = a[++i]; else if (!lstrcmpW(a[i], L"--turn")) opt.turn = true; else if (!lstrcmpW(a[i], L"--selftest") && i + 1 < n) { opt.test = true; opt.dir = a[++i]; } else if (!lstrcmpW(a[i], L"--shots")) opt.shots = true; else if (!lstrcmpW(a[i], L"--every") && i + 1 < n) opt.every = _wtof(a[++i]); else if (!lstrcmpW(a[i], L"--look") && i + 1 < n) opt.look = a[++i]; else if (!lstrcmpW(a[i], L"--fast")) opt.fast = true; else if (!lstrcmpW(a[i], L"--stop")) opt.stop = true; else if (!lstrcmpW(a[i], L"--nopictures")) opt.bare = true; else if (!lstrcmpW(a[i], L"--nocard")) opt.nocard = true; else if (!lstrcmpW(a[i], L"--color") && i + 1 < n) { for (PWSTR c = a[++i]; *c; c++) opt.colour += (char)*c; } }
+    for (int i = 1; i < n; i++) { if (!lstrcmpW(a[i], L"--lang") && i + 1 < n) opt.lang = a[++i]; else if (!lstrcmpW(a[i], L"--turn")) opt.turn = true; else if (!lstrcmpW(a[i], L"--selftest") && i + 1 < n) { opt.test = true; opt.dir = a[++i]; } else if (!lstrcmpW(a[i], L"--shots")) opt.shots = true; else if (!lstrcmpW(a[i], L"--every") && i + 1 < n) opt.every = _wtof(a[++i]); else if (!lstrcmpW(a[i], L"--look") && i + 1 < n) opt.look = a[++i]; else if (!lstrcmpW(a[i], L"--fast")) opt.fast = true; else if (!lstrcmpW(a[i], L"--stop")) opt.stop = true; else if (!lstrcmpW(a[i], L"--nopictures")) opt.bare = true; else if (!lstrcmpW(a[i], L"--nocard")) opt.nocard = true; else if (!lstrcmpW(a[i], L"--quiet")) opt.quiet = true; else if (!lstrcmpW(a[i], L"--color") && i + 1 < n) { for (PWSTR c = a[++i]; *c; c++) opt.colour += (char)*c; } }
     HANDLE one = CreateMutexW(nullptr, TRUE, opt.test ? L"GPortSetup.Test" : L"GPortSetup.Single"); if (one && GetLastError() == ERROR_ALREADY_EXISTS) { if (HWND w = FindWindowW(L"GPortSetup", nullptr)) { ShowWindow(w, SW_RESTORE); SetForegroundWindow(w); } return 0; }
 
     arabic = PRIMARYLANGID(GetUserDefaultUILanguage()) == LANG_ARABIC; // until the user picks one
@@ -662,6 +662,16 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR, int)
     { std::string all = readFile(dataOf(s.dir) + L"\\settings.json"), had = languageOf(all), dye = settingOf(all, "Color"); if (dye.empty()) dye = settingOf(all, "Theme"); // up to 3.9.2 the colour was a theme
         for (int i = 0; i < COLOUR_COUNT; i++) if (dye == COLOURS[i].name) show.colour = i; show.glow = COLOURS[show.colour].glow; show.shine = COLOURS[show.colour].shine; show.picked[show.colour] = 1;
         if (!had.empty()) arabic = had == "Arabic"; if (!opt.lang.empty()) arabic = opt.lang == L"ar"; show.wantArabic = arabic; show.tongue = arabic ? 1.f : 0.f; } // and keeps its language
+
+    // "--quiet": no window, no sound, no question, and G-Port is not opened afterwards. The same version is put in order; a newer one is left alone.
+    // Ends with 0 when it is done, 2 when it could not be, 3 when a newer G-Port is here.
+    if (opt.quiet)
+    {
+        if (!s.old.empty() && compareVersions(s.old, GPORT_VERSION) > 0) return 3;
+        if (!s.old.empty()) { s.update = true; s.wantDesktop = exists(s.desktop + L"\\G-Port.lnk"); }
+        s.fast = true; s.begin(); while (s.state == Setup::RUNNING) Sleep(20);
+        return s.state == Setup::DONE ? 0 : 2;
+    }
 
     WNDCLASSEXW c = { sizeof c }; c.lpfnWndProc = proc; c.hInstance = inst; c.hIcon = LoadIconW(inst, MAKEINTRESOURCEW(1)); c.lpszClassName = L"GPortSetup"; RegisterClassExW(&c); c.lpszClassName = L"GPortSetupFull"; RegisterClassExW(&c);
     POINT at; GetCursorPos(&at); HMONITOR mon = MonitorFromPoint(at, MONITOR_DEFAULTTOPRIMARY); MONITORINFO mi = { sizeof mi }; GetMonitorInfoW(mon, &mi); int ww = mi.rcWork.right - mi.rcWork.left, wh = mi.rcWork.bottom - mi.rcWork.top;

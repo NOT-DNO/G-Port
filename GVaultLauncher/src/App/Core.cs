@@ -11,7 +11,7 @@ namespace GVault
     public static class AppInfo
     {
         public const string Name = "G-Port";
-        public const string Version = "4.0.0";
+        public const string Version = "4.1.0";
     }
 
     /// <summary>Everything the launcher writes lives in %LOCALAPPDATA%\G-Port\data, apart from the program. The installer's lang.h knows this place too.</summary>
@@ -237,6 +237,10 @@ namespace GVault
         public string TileSize { get; set; }    // Small, Medium or Large
         public bool RowLimit { get; set; }      // the Games page shows only the first ones
         public bool OnlineArt { get; set; }
+        public bool Online { get; set; }        // without it nothing at all comes from the web, see Net.Online
+        [ScriptIgnore] public bool ArtOnline { get { return Online && OnlineArt; } }
+        [ScriptIgnore] public bool MusicOnline { get { return Online && OnlineMusic; } }
+        public string ToldVersion { get; set; } // the new version the user was told of, see Updates
         public bool ScanOnStart { get; set; }
         public bool Fullscreen { get; set; }
         public bool Intro { get; set; }
@@ -267,6 +271,7 @@ namespace GVault
             OnlineMusic = true;
             PlayerName = AppInfo.Name; // until the user types one
             OnlineArt = true;
+            Online = true;
             ScanOnStart = true;
             Fullscreen = true;
             Intro = true;
@@ -474,7 +479,7 @@ namespace GVault
             lock (Gate)
             {
                 History.Add(new Play { Id = g.Id, At = Clock.Now, Seconds = seconds });
-                try { Json.SaveFile(Paths.History, History); }
+                try { Safe.Save(Paths.History, History); }
                 catch (Exception e) { Log.Error("Saving history", e); }
             }
         }
@@ -486,22 +491,42 @@ namespace GVault
         public void Load()
         {
             Paths.Ensure();
-            Settings = Json.LoadFile<Settings>(Paths.Settings) ?? new Settings();
+            Trouble = null;
+            List<string> bad = new List<string>();
+            Settings = Load1<Settings>(Paths.Settings, "Your settings", bad) ?? new Settings();
+            Net.Online = Settings.Online;
             if (Settings.ExtraFolders == null) Settings.ExtraFolders = new List<string>();
-            History = Json.LoadFile<List<Play>>(Paths.History) ?? new List<Play>();
-            List<Game> g = Json.LoadFile<List<Game>>(Paths.Library);
+            History = Load1<List<Play>>(Paths.History, "Your play history", bad) ?? new List<Play>();
+            List<Game> g = Load1<List<Game>>(Paths.Library, "Your library", bad);
             if (g != null) Games.AddRange(g.Where(x => x != null && !string.IsNullOrEmpty(x.Id) && !string.IsNullOrEmpty(x.Title)));
+            if (bad.Count == 0) return;
+            Lang.Use(Settings.Language);
+            Trouble = string.Join("\n", bad.Select(b => b.StartsWith("|") ? Lang.F("{0}: no good copy was left, so it starts anew.", Lang.T(b.Substring(1)))
+                : Lang.F("{0}: G-Port went back to the copy of {1}.", Lang.T(b.Split('|')[0]), Lang.Date(new DateTime(long.Parse(b.Split('|')[1]))))));
+        }
+
+        /// <summary>What to tell the user about damaged files, or null.</summary>
+        public string Trouble;
+
+        static T Load1<T>(string path, string name, List<string> bad) where T : class
+        {
+            Safe.Was how;
+            DateTime when;
+            T v = Safe.Load<T>(path, out how, out when);
+            if (how == Safe.Was.Older) bad.Add(name + "|" + when.Ticks);
+            if (how == Safe.Was.Lost) bad.Add("|" + name);
+            return v;
         }
 
         public void SaveSettings()
         {
-            try { Json.SaveFile(Paths.Settings, Settings); }
+            try { Safe.Save(Paths.Settings, Settings); }
             catch (Exception e) { Log.Error("Saving settings", e); }
         }
 
         public void SaveLibrary()
         {
-            try { lock (Gate) Json.SaveFile(Paths.Library, Games); }
+            try { lock (Gate) Safe.Save(Paths.Library, Games); }
             catch (Exception e) { Log.Error("Saving library", e); }
         }
 

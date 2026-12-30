@@ -223,7 +223,7 @@ namespace GVault
                 }
                 NewsItem x = t.Item = first + i < l.Count ? l[first + i] : null;
                 t.All.Visibility = x != null || i == 0 ? Visibility.Visible : Visibility.Hidden;
-                string title = x != null ? x.Title : Lang.T(!asked ? "Loading..." : part == 0 ? "No news for your games" : "News could not be loaded"), from = x == null ? "" : Lang.Name(x.From) + "  \u00B7  " + x.Age;
+                string title = x != null ? x.Title : Lang.T(!asked ? "Loading..." : Net.Why(part == 0 ? "No news for your games" : "News could not be loaded")), from = x == null ? "" : Lang.Name(x.From) + "  \u00B7  " + x.Age;
                 if (t.Art == null) { t.All.Say(title, from, i == 0 ? 42 : 22); t.All.Bare(); }
                 else { t.Title.Text = Lang.Name(title); t.From.Text = from; t.Art.Background = Tints.Track; }
                 if (x == null) continue;
@@ -612,7 +612,7 @@ namespace GVault
                 if (mine != asked) return;
                 bool same = r != null && items.Count > 0 && r.Count == items.Count && r[0].Id == items[0].Id;
                 items = r ?? new List<StoreItem>();
-                if (!same) Build(items.Count > 0 ? null : Lang.T("The store could not be loaded. Check your connection and try again."));
+                if (!same) Build(items.Count > 0 ? null : Lang.T(Net.Why("The store could not be loaded. Check your connection and try again.")));
             });
         }
 

@@ -565,11 +565,12 @@ namespace GVault
                 Do(Lang.T("Add a program"), Lang.T("Any .exe, shortcut or script."), () => "", () => S.AddProgram(false)));
             Page("Emulators", EmulatorRows());
             Page("System",
+                Toggle(Lang.T("Go online"), Lang.T("Covers, music, news, offers. Off: no website is asked."), () => o.Online, v => S.GoOnline(v)),
                 Toggle(Lang.T("Start with Windows"), null, () => S.StartsWithWindows, v => S.StartsWithWindows = v),
                 Toggle(Lang.T("Scan when starting"), Lang.T("Look for new and removed games."), () => o.ScanOnStart, v => o.ScanOnStart = v),
                 Do(Lang.T("Open data folder"), Lang.T("Library, artwork, music and log."), () => "", () => S.OpenPath(Paths.Data)),
                 Do(Lang.T("Return from a game"), Lang.T("Hold the guide or PS button, or press Ctrl + Alt + Home."), () => "", () => { }),
-                Do(Lang.T("Version"), null, () => AppInfo.Version, () => { }));
+                Do(Lang.T("Version"), Lang.T("Press to look for a new one."), () => Updates.Newer == null ? AppInfo.Version : Lang.F("{0} is out", Updates.Newer), () => { if (Updates.Newer != null) S.AskUpdate(); else S.LookForUpdate(true); }));
             Page("Credits", // in this order
                 Do("Crusher9games", Lang.T("This build is inspired by Crusher9games."), () => "", () => { }),
                 Do("Playnite", Lang.T("It is also inspired by Playnite, a free, open-source launcher that brings all your games into one library."), () => "", () => { }),

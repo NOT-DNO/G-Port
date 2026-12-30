@@ -541,7 +541,7 @@ namespace GVault
             Ui.Unmirrored(pic);
             RenderOptions.SetBitmapScalingMode(pic, BitmapScalingMode.HighQuality);
             g.Children.Add(Ui.At(pic, HorizontalAlignment.Left, VerticalAlignment.Center, 14, 0, 0, 0));
-            if (!secret && a.Icon != null && (S.Settings.OnlineArt || a.Icon[1] == ':'))
+            if (!secret && a.Icon != null && (S.Settings.ArtOnline || a.Icon[1] == ':'))
                 Net.Later("Achievement picture", () => Achievements.Picture(a.Icon), file => Images.Load(file, 128, b =>
                 {
                     if (b == null) return;

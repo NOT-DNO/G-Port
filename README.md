@@ -20,6 +20,7 @@ A free, full-screen launcher for Windows. PC games, console games and apps in on
 - **Gives every game its music.** Stop on a game and its own song plays.
 - **Moves.** A short video plays behind a game, or its picture turns into a floating 3D scene.
 - **Shows what matters.** Playtime, last played, achievements, news about your games, and offers in the Steam store.
+- **Tells you what is new.** A bell for news and offers, and a sign while Steam is online (in every theme except Shizuka Night).
 - **Speaks English and Arabic**, with the whole screen turned right to left.
 
 No account. No ads. Nothing to buy inside G-Port.
@@ -89,7 +90,7 @@ The mouse works everywhere. Every action can get another key or button in Settin
 
 **Does it come with games or emulators?** No. G-Port only opens what is already on your PC.
 
-**What does it send?** Nothing about you. It asks public websites for covers, trailers, music and news by the name of a game. Both can be switched off: Settings > Library > Download artwork, and Settings > Sound > Find game music online.
+**What does it send?** Nothing about you. It asks public websites for covers, trailers, music and news by the name of a game. Once a day it also asks GitHub whether there is a new version. To stop everything at once: Settings > System > Go online. Covers and music also have their own switches, under Library and Sound.
 
 **Where are my library and settings?** In `%LOCALAPPDATA%\G-Port\data`. Copy that folder to take everything to another PC.
 

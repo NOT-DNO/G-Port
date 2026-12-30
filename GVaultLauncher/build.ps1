@@ -33,9 +33,15 @@ $refs += @('Windows.AI.winmd', 'Windows.Foundation.winmd', 'Windows.Graphics.win
 # Ready-made profile logos: every picture in the folder "logos", square, 512 x 512 is best
 $logos = @(Get-ChildItem (Join-Path $here 'logos') -File -ErrorAction SilentlyContinue | Where-Object { $_.Extension -match '^\.(png|jpe?g)$' } | ForEach-Object { "/resource:$($_.FullName),logo:$($_.BaseName -replace '[,;"]', '')" })
 
+# What Windows shows of the file: its name and version, from src\App\Core.cs
+$version = [regex]::Match([IO.File]::ReadAllText("$here\src\App\Core.cs"), 'Version = "([\d.]+)"').Groups[1].Value
+if (-not $version) { throw 'No version in src\App\Core.cs' }
+$info = Join-Path $env:TEMP "gvault-$PID-info.cs"
+[IO.File]::WriteAllText($info, "using System.Reflection; [assembly: AssemblyTitle(`"G-Port`")] [assembly: AssemblyProduct(`"G-Port`")] [assembly: AssemblyCompany(`"G-Port`")] [assembly: AssemblyCopyright(`"$([char]0xA9) 2026 NOT-DNO, MIT License`")] [assembly: AssemblyVersion(`"$version.0`")] [assembly: AssemblyFileVersion(`"$version.0`")] [assembly: AssemblyInformationalVersion(`"$version`")]")
+
 $more = if ($Tests) { '/define:TESTS', "$here\tests\*.cs" }
-& "$fw\csc.exe" /nologo /codepage:65001 /target:winexe /platform:x64 /optimize+ /warn:3 "/out:$Out" "/win32icon:$icon" "/win32manifest:$here\app.manifest" $effects $logos $refs $more "/recurse:$here\src\*.cs"
+& "$fw\csc.exe" /nologo /codepage:65001 /target:winexe /platform:x64 /optimize+ /warn:3 "/out:$Out" "/win32icon:$icon" "/win32manifest:$here\app.manifest" $effects $logos $refs $more $info "/recurse:$here\src\*.cs"
 $result = $LASTEXITCODE
-Remove-Item (Join-Path $env:TEMP "gvault-$PID-*.ps")
+Remove-Item (Join-Path $env:TEMP "gvault-$PID-*.ps"), $info
 if ($result -ne 0) { Write-Host 'Build failed.'; exit 1 }
 Write-Host "Built $Out"

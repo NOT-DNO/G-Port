@@ -30,9 +30,6 @@ namespace GVault
 
         public Notices(Shell s) { S = s; often.Tick += delegate { Ask(); }; }
 
-        /// <summary>These themes have the player's Steam status and the bell.</summary>
-        public static bool In(string look) { return look == "Tiles" || look == "Still water"; }
-
         static string FileName { get { return Path.Combine(Paths.Data, "notices.json"); } }
         Kept K { get { return kept ?? (kept = Json.LoadFile<Kept>(FileName) ?? new Kept()); } }
 
@@ -44,7 +41,7 @@ namespace GVault
         /// <summary>Looks for something new, in the background. Not during a game, and not for a theme without the bell.</summary>
         public void Ask()
         {
-            if (asking || S.Sessions.Current != null || S.Made != null || !In(Theme.LookOf(S.Settings.Theme))) return;
+            if (asking || !Net.Online || S.Sessions.Current != null || S.Made != null) return;
             asking = true;
             List<Game> games = S.VisibleGames().ToList();
             int left = 4;
